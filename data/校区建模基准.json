@@ -1,0 +1,64 @@
+{
+  "population": {
+    "as_of": "2026-09",
+    "full_time_undergraduate": 7849,
+    "full_time_graduate": 5288,
+    "part_time_graduate": 3004,
+    "source": "https://www.bnu.edu.cn/xxgk/xxjj/index.htm"
+  },
+  "academic_schedule": {
+    "timezone": "Asia/Shanghai",
+    "period_1_start": "08:00",
+    "periods": [
+      {"period": 1, "session": "上午", "start": "08:00", "end": "08:45"},
+      {"period": 2, "session": "上午", "start": "08:55", "end": "09:40"},
+      {"period": 3, "session": "上午", "start": "10:00", "end": "10:45"},
+      {"period": 4, "session": "上午", "start": "10:55", "end": "11:40"},
+      {"period": 5, "session": "下午", "start": "13:30", "end": "14:15"},
+      {"period": 6, "session": "下午", "start": "14:25", "end": "15:10"},
+      {"period": 7, "session": "下午", "start": "15:30", "end": "16:15"},
+      {"period": 8, "session": "下午", "start": "16:25", "end": "17:10"},
+      {"period": 9, "session": "晚上", "start": "18:00", "end": "18:45"},
+      {"period": 10, "session": "晚上", "start": "18:55", "end": "19:40"},
+      {"period": 11, "session": "晚上", "start": "19:50", "end": "20:35"},
+      {"period": 12, "session": "晚上", "start": "20:45", "end": "21:30"}
+    ],
+    "breaks": [
+      {"after_period": 1, "before_period": 2, "minutes": 10},
+      {"after_period": 2, "before_period": 3, "minutes": 20},
+      {"after_period": 3, "before_period": 4, "minutes": 10},
+      {"after_period": 4, "before_period": 5, "minutes": 110},
+      {"after_period": 5, "before_period": 6, "minutes": 10},
+      {"after_period": 6, "before_period": 7, "minutes": 20},
+      {"after_period": 7, "before_period": 8, "minutes": 10},
+      {"after_period": 8, "before_period": 9, "minutes": 50},
+      {"after_period": 9, "before_period": 10, "minutes": 10},
+      {"after_period": 10, "before_period": 11, "minutes": 10},
+      {"after_period": 11, "before_period": 12, "minutes": 10}
+    ],
+    "period_8_end": "17:10",
+    "evening_start": "18:00",
+    "evening_end": "21:30",
+    "source": "https://mp.weixin.qq.com/s?__biz=MzkzNDA5ODI0NA==&mid=2247522863&idx=2&sn=9731cce6762f510a518ca2ecaa9555de",
+    "verification": "12 节起止时间按用户提供的作息表截图录入。课间长度由相邻节次起止时间计算。"
+  },
+  "shuttle_service": {
+    "baseline_version": "2026-12-12",
+    "status": "冻结",
+    "fleet_vehicles": 7,
+    "fleet_source": "用户提供，7 辆可连续投入运行",
+    "notice_date": "2025-09-16",
+    "open": "07:00",
+    "close": "22:30",
+    "fare_cny_per_ride": 1,
+    "tracking": "享坐车",
+    "routes": [
+      {"name": "一号线", "round_trip": true, "stops": ["京华停车场", "海华三栋", "学三食堂", "丽泽楼", "木铎楼", "图书馆", "励耘楼", "学一食堂", "关东桥"]},
+      {"name": "二号线", "round_trip": true, "stops": ["京华停车场", "海华三栋", "学三食堂", "游泳馆", "励教楼", "南曦园"]}
+    ],
+    "unlocated_stops": ["京华停车场"],
+    "source": "https://hqb.bnuzh.edu.cn/xwgg/xwdt/f93d8bb3a9074aed9817e520fd3a440a.htm",
+    "older_source": "https://hqb.bnuzh.edu.cn/bszn/clgl/4b71c1e03aa146c384e96f3247d9693f.htm",
+    "source_note": "2024-12-19 服务页列出 23:00 收车和较早路线。运营基准采用 2025-09-16 通知。"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "baseline_version": "2026-12-13",
+  "fleet": 7,
+  "speed_kmh": 20,
+  "dwell_seconds": {
+    "base": 5,
+    "alight": 2,
+    "board": 3
+  },
+  "morning": {
+    "modes_by_walk_m": {
+      "0-500": {
+        "walk": 139,
+        "shared": 14,
+        "bus": 5,
+        "private": 79
+      },
+      "500-1000": {
+        "walk": 524,
+        "shared": 135,
+        "bus": 88,
+        "private": 351
+      },
+      "1000+": {
+        "walk": 622,
+        "shared": 956,
+        "bus": 241,
+        "private": 791
+      }
+    },
+    "trips": 3945,
+    "on_time": 3884,
+    "peak_waiting": 78,
+    "waiting_at_8": 0
+  },
+  "current_basis": "理工楼同向通过或发车的全天及07:00–08:00平均间隔，含满载通过。",
+  "planned_basis": "A线理工楼、B线海华二栋同向通过间隔，按实际上下客动态停站。",
+  "current": [
+    {
+      "name": "一号线 · 橙线",
+      "vehicles": 5,
+      "cycle_km": 5.3483019999999994,
+      "stops": 912,
+      "full_skips": 229,
+      "empty_skips": 3715,
+      "seconds": 19530,
+      "boarded": 2994,
+      "alighted": 2994,
+      "headway_min": 3.4300086711276285,
+      "peak_headway_min": 3.6867589777778034
+    },
+    {
+      "name": "二号线 · 蓝线",
+      "vehicles": 2,
+      "cycle_km": 3.524406,
+      "stops": 234,
+      "full_skips": 0,
+      "empty_skips": 1973,
+      "seconds": 3975,
+      "boarded": 561,
+      "alighted": 561,
+      "headway_min": 5.467276005882354,
+      "peak_headway_min": 5.586608999999987
+    }
+  ],
+  "planned": [
+    {
+      "name": "励耘短环线",
+      "vehicles": 1,
+      "cycle_km": 4.220402,
+      "stops": 152,
+      "full_skips": 0,
+      "empty_skips": 987,
+      "seconds": 1755,
+      "boarded": 199,
+      "alighted": 199,
+      "headway_min": 13.07317783098595,
+      "peak_headway_min": 13.202872666666664
+    },
+    {
+      "name": "全站环线",
+      "vehicles": 6,
+      "cycle_km": 5.578244,
+      "stops": 629,
+      "full_skips": 308,
+      "empty_skips": 5442,
+      "seconds": 14565,
+      "boarded": 2284,
+      "alighted": 2284,
+      "headway_min": 2.8962171547248365,
+      "peak_headway_min": 2.9099553333333574
+    }
+  ]
+}
