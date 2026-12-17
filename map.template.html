@@ -1,26 +1,120 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>校园交通路网 · 北京师范大学珠海校区</title>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>校园交通研究 · 北京师范大学珠海校区</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#193e36;font:14px "PingFang SC","Microsoft YaHei",system-ui,sans-serif}header{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:19px 28px;background:#123e35;color:white}h1{font-size:21px;letter-spacing:.06em;margin:0}header small{font-size:13px;color:#c4dbd0;letter-spacing:.1em}header div{display:flex;align-items:center;gap:18px}button,select{font:inherit;color:inherit;border:1px solid #c4cfc5;border-radius:7px;background:#fff;padding:8px 11px;cursor:pointer}button:hover{background:#eef4ed}header button{background:#e1eec6;border-color:#e1eec6;color:#123e35;font-weight:650;padding:9px 17px}main{display:grid;grid-template-columns:250px 1fr;min-height:550px;height:calc(100dvh - 77px)}aside{overflow:auto;padding:8px 20px 20px;background:#fafbf7;border-right:1px solid #ccd4ca}section{padding:17px 0;border-bottom:1px solid #dce2d8}section:last-child{border:0}h2{font-size:14px;letter-spacing:.05em;margin:0 0 11px}p{line-height:1.65;margin:8px 0;color:#51675d;font-size:12px}label{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}input{accent-color:#216553}label i{width:21px;height:4px;border-radius:4px}select{width:100%}.count{font-size:12px;font-weight:400;color:#60756b;margin-left:6px}.stage{position:relative;min-width:0;overflow:hidden;background:#eaece2}.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.stage canvas:active{cursor:grabbing}.views,.zoom{position:absolute;display:flex;gap:4px}.views{top:13px;left:15px}.views button,.zoom button{box-shadow:0 1px 4px #22352818;font-size:12px}.views button[aria-pressed=true]{background:#215f50;color:white;border-color:#215f50}.zoom{right:14px;bottom:34px;flex-direction:column}.zoom button{font-size:19px;line-height:1;padding:8px 11px}.hint{font-size:11px;color:#64776f}.line{width:20px;border-top:2px dashed #508a77;display:inline-block;margin:0 5px 3px 0}.source{color:#426e61}.detail{font-size:12px;line-height:1.65;overflow-wrap:anywhere}.detail strong{display:block;font-size:15px;margin-bottom:5px}.mobile-toggle{display:none}
-@media(max-width:760px){header{padding:12px 14px;gap:8px}header div{display:block}header small{display:block;font-size:11px}h1{font-size:17px}header button{padding:7px 10px}main{display:block;height:calc(100dvh - 69px);min-height:390px}.stage{height:100%}.mobile-toggle{display:block;position:absolute;top:13px;right:9px;padding:8px;font-size:12px;z-index:2}aside{display:none;position:absolute;top:112px;right:8px;width:215px;max-height:65dvh;z-index:4;border:1px solid #c4cfc5;border-radius:8px;box-shadow:0 3px 13px #1d45322b}aside.open{display:block}.views{left:10px}}
+*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#191a1e;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;--blue:#06c;--bar:66px;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}a{text-decoration:none;color:var(--blue)}button,select,input{font:inherit;cursor:pointer;accent-color:#007aff}button,select{border:0;border-radius:10px;background:#eff1f5;color:inherit;padding:9px 12px}button:hover,select:hover{background:#e4e8ee}button:disabled{opacity:.45}header{background:#fffc;backdrop-filter:blur(22px);position:sticky;top:0;z-index:8;border-bottom:1px solid #0001;height:var(--bar)}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav,article{width:min(1120px,90%);margin:auto}nav{height:100%}nav strong{font-size:19px;letter-spacing:-.04em}nav div{display:flex;gap:32px}nav a{font-size:14px;color:#56565a;padding:10px 0}nav a:hover,nav a[aria-current]{color:#0071e3}
+article{padding:clamp(36px,7vh,90px) 0}h1,h2,p{margin:0}h1{font-size:clamp(34px,4vw,56px);letter-spacing:-.05em;line-height:1.14;margin-bottom:34px}h2{font-size:23px;letter-spacing:-.03em}p{line-height:1.75;color:#62636a;font-size:16px;margin-top:12px}small{color:#6b6d74;font-size:13px}.hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(460px,67vh,800px);background:#fafbfd;overflow:hidden}.hero canvas{position:absolute;right:0;width:68%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 28%)}.hero h1{font-size:clamp(48px,5.1vw,82px);margin:18px 0 24px}.hero p{max-width:21em;font-size:clamp(16px,1.4vw,21px);color:#555a64}.hero small{font-size:16px;font-weight:600;color:#466382}.actions{display:flex;align-items:center;gap:24px;margin-top:34px;font-size:16px}.primary,#play{background:#0071e3;color:white;border-radius:32px;padding:12px 23px}.primary:hover,#play:hover{background:#005dbd}.hero footer{position:absolute;right:16px;bottom:10px;font-size:11px;color:#616b7b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel{padding:clamp(22px,3vw,42px);background:white;border-radius:26px;min-width:0}.wide{grid-column:1/-1}.panel b{color:#0071e3}.panel h2+p{max-width:46em}.panel a{display:inline-block;margin-top:22px}.panel select{max-width:100%}.track{height:10px;background:#edf0f5;border-radius:10px;overflow:hidden}.track i{display:block;background:#0071e3;height:100%;border-radius:10px}.chart{display:flex;gap:12px;margin-top:24px}.chart button{flex:1;min-width:0;padding:10px 0;background:white;font-size:13px}.chart button:hover{background:#f5f5f7}.chart div{height:160px;display:flex;align-items:end;justify-content:center;gap:3px;margin:10px 0}.chart i{width:23%;background:#aab5c7;border-radius:5px 5px 0 0}.chart i+i{background:#0071e3}.routeList{display:flex;flex-wrap:wrap;gap:10px 0;margin-top:19px;line-height:2}.routeList span{border-top:3px solid var(--rail);padding:4px 13px 0 0;position:relative}.routeList span:before{content:'';position:absolute;top:-6px;background:white;border:2px solid var(--rail);border-radius:50%;width:6px;height:6px}.schedule{display:flex;justify-content:space-between;gap:6px;margin-top:24px;flex-wrap:wrap}.schedule b{font-size:clamp(16px,2.5vw,34px)}
+main{height:calc(100dvh - var(--bar));display:grid;grid-template-columns:268px minmax(0,1fr);position:relative}aside{background:white;overflow:auto;padding:18px 20px}aside section{padding:17px 0;border-bottom:1px solid #eee}aside h2,.simulation h2{font-size:16px}aside small{display:block;margin:14px 0 6px}label{display:flex;align-items:center;gap:8px;min-height:31px;cursor:pointer;font-size:13px}label input{order:2;margin-left:auto;width:16px;height:16px}label i{width:20px;height:4px;border-radius:6px}aside select{width:100%}.detail,.detail p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}.detail strong{display:block;margin-top:14px}.detail button{margin:5px 4px 0 0}.workspace{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}.stage{position:relative;overflow:hidden}.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.views,.zoom,.mobile-toggle{position:absolute;top:15px;left:15px}.zoom{top:auto;left:auto;right:16px;bottom:34px;display:grid;gap:3px;font-size:18px}.stage button{background:white;box-shadow:0 2px 12px #0002}.mobile-toggle{display:none}.simulation{background:white;padding:15px 24px;display:grid;grid-template-columns:auto 1fr auto;gap:7px 22px;align-items:center}.clock{font-size:24px;font-weight:600}.simulation h2,.summary,.ticks{font-size:12px;color:#606570}.timeline{width:100%;margin:0}.ticks{display:flex;justify-content:space-between}.summary{grid-column:1/-1}.playback{display:flex;gap:6px}#play{padding:8px 14px}.layer-line{font-size:20px}
+@media(max-width:800px){body{--bar:90px}nav{gap:0;padding-top:8px}nav div{width:100%;justify-content:space-between;gap:0}nav a{font-size:13px}.grid{grid-template-columns:1fr}.hero{display:block}.hero canvas{position:relative;display:block;width:100%;height:38vh;mask-image:linear-gradient(transparent,#000 12%)}.hero article{padding-bottom:0}.hero h1{font-size:43px;margin:10px 0}.actions{margin:20px 0 0}.chart{gap:2px}.chart button{font-size:11px}.schedule b{width:30%}main{display:block}.workspace{height:100%}aside{display:none;position:absolute;top:60px;right:10px;width:252px;max-height:64%;z-index:4;border-radius:16px;box-shadow:0 6px 24px #0002}aside.open,.mobile-toggle{display:block}.mobile-toggle{left:auto;right:54px}.simulation{grid-template-columns:auto 1fr;padding:9px 12px}.timebar{grid-column:1/-1;grid-row:2}.playback{grid-column:2;grid-row:1;justify-self:end}.summary{font-size:11px}}
 
-body{height:100dvh;display:flex;flex-direction:column}header{flex:none;padding:13px 22px}main{flex:1;min-height:0;height:auto;grid-template-columns:265px minmax(0,1fr)}.scheme{gap:9px;font-size:13px;white-space:nowrap}.scheme select{background:#215046;color:white;border-color:#598177}.workspace{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}.stage{height:auto}aside small{display:block;color:#57746a;font-weight:600;margin:13px 0 4px}.layer-line{font:bold 20px/1 system-ui;width:22px;text-align:center}.simulation{background:#fcfdf9;border-top:1px solid #bccdc3;padding:12px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:7px 20px;align-items:center}.clock{font:650 24px/1.2 system-ui;font-variant-numeric:tabular-nums;letter-spacing:.03em}.simulation h2{margin:0 0 3px;font-size:11px;color:#597166}.timeline{width:100%;margin:0}.ticks{display:flex;justify-content:space-between;font:11px system-ui;color:#67796c}.playback{display:flex;align-items:center;gap:6px}.playback select{width:auto}.playback button{background:#205c4e;color:white}.summary{grid-column:1/-1;font-size:12px;color:#415d50;min-height:18px}.stage .views{z-index:1}.caption{color:#66756b}.simulation output{display:block}
-@media(max-width:760px){header{padding:9px 10px}.scheme{font-size:0}.scheme select{font-size:12px;padding:6px;max-width:150px}main,.workspace{height:auto;min-height:0}.workspace{height:100%}.stage{height:auto}.simulation{gap:5px 12px;padding:9px 12px;grid-template-columns:auto 1fr}.playback{grid-column:2;grid-row:1;justify-self:end}.timebar{grid-column:1/-1;grid-row:2}.summary{font-size:11px}.clock{font-size:19px}.simulation h2{font-size:10px}aside{top:99px}}
+#roadPreview{overflow:auto;max-height:76dvh}
+#roadPreview img{display:block;width:100%;max-width:78vh;height:auto;margin:auto}
+#roadPreview.zoomed img{width:180%;min-width:1200px;max-width:none}
+#zoomRoads{color:#0768c8;background:#eff6ff;border:0;border-radius:20px;padding:8px 15px;cursor:pointer}
+
+#model details,#results details{border-top:1px solid #e6e7eb;padding:20px 0}
+summary{cursor:pointer;font-size:17px;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';float:right;color:#0672dc}details[open]>summary:after{content:'−'}
+#model details p,#results details p{max-width:52em;font-size:15px}.ledger{margin-top:24px}.ledger table{width:100%;border-collapse:collapse;font-size:15px}.ledger td,.ledger th{padding:13px 4px;border-bottom:1px solid #eee;text-align:right}.ledger :is(td,th):first-child{text-align:left}.ledger td:nth-child(3){color:#06c}.ledger th{font-weight:500;color:#676770}.ledger small{display:block;margin:16px 0;line-height:1.7}.highlights{display:grid;grid-template-columns:repeat(3,1fr);margin:28px 0;gap:16px}.highlights b{display:block;font-size:clamp(25px,3.6vw,49px);letter-spacing:-.045em;margin-top:8px}.highlights div{color:#595961}.highlights div:not(:nth-child(2)) b{color:#202025}.panel .lead{color:#1a1b21;font-size:19px;max-width:38em}.ledger tr:hover{background:#f7faff}
+@media(max-width:650px){.ledger table{font-size:12px}.ledger td,.ledger th{padding:12px 2px}.highlights{gap:6px;font-size:12px}.highlights b{font-size:21px}#results .panel{padding:18px}#model summary{font-size:15px}}
+
+[data-page]{scroll-margin-top:var(--bar)}
+.research{background:linear-gradient(120deg,#112642,#183e64);color:white;padding:clamp(22px,4vw,48px);border-radius:28px;margin-bottom:24px}
+.research p,.research small{color:#d3e2f5}.research h2{font-size:clamp(23px,3.2vw,39px);margin:12px 0;letter-spacing:-.04em}.research p{max-width:55em}
+.studyrow{display:grid;grid-template-columns:minmax(105px,1fr) 3fr 76px;align-items:center;gap:12px;margin:20px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.studyrow i{height:10px;border-radius:9px;background:#87b9f2}.studyrow:nth-child(3) i{background:#66e0c4}.studyrow b{text-align:right}
+.research details{margin-top:20px;color:inherit;background:transparent;padding:0;border:0}.research summary:after{color:white}
+.research table{width:100%;font-size:14px;border-collapse:collapse}.research td,.research th{padding:10px 5px;text-align:right;border-bottom:1px solid #ffffff30;white-space:nowrap}.research td:first-child,.research th:first-child{text-align:left}
+.research .scroll{overflow:auto}.actions{flex-wrap:wrap}.grid>*{min-width:0}.ledger{overflow-x:auto}
+@media(max-width:650px){.studyrow{font-size:12px;gap:6px;grid-template-columns:90px 1fr 58px}.actions{gap:14px}.research p{font-size:14px}.research{border-radius:20px}}
+
+nav div{gap:clamp(12px,2vw,30px)}
+.networkLayers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px 0}
+.networkLayers figure{margin:0;min-width:0}.networkLayers canvas{display:block;width:100%;background:#f7f9fc;border-radius:16px}
+.networkLayers figcaption{margin-top:15px;font-weight:600;font-size:19px}.networkLayers figure p{margin:6px 0;font-size:14px}
+@media(max-width:680px){.networkLayers{grid-template-columns:1fr}}
+.method{max-width:44em;font-size:clamp(17px,1.6vw,21px);margin:-10px 0 34px}
+#design details,#strategy details{margin-top:24px;border-top:1px solid #e5e7ed;padding-top:20px}
+.next{display:block;text-align:right;font-size:17px;margin-top:30px}
+#allocationChart{display:flex;gap:1%;height:180px;align-items:end;margin:24px 0 38px}
+#allocationChart button{position:relative;flex:1;min-width:0;padding:0;border:0;background:#aecbee;border-radius:5px 5px 0 0;cursor:pointer}
+#allocationChart button[aria-pressed=true]{background:#086bd8}
+#allocationChart span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:12px/28px system-ui;color:#51667a}
+#routeChoice{max-width:100%}
+
+#strategy small{display:block;margin-top:14px;line-height:1.7}
+@media(max-width:800px){nav div{gap:0}nav a{font-size:clamp(11px,3vw,13px)}}
+@media(max-width:900px){nav div{overflow-x:auto;gap:18px;flex-wrap:nowrap;white-space:nowrap;scrollbar-width:none}nav div a{flex:none}nav strong{font-size:16px}}
+#strategy .research button{border:0;background:#fff;color:#145089;padding:10px 16px;border-radius:22px;cursor:pointer;margin:4px 8px 0 0}
+#routeNames{line-height:1.9}#routeNames b{white-space:nowrap}
 </style>
-<header><div><h1>校园交通路网</h1><small>北京师范大学珠海校区</small></div><label class="scheme">线路方案<select id="scheme" aria-label="线路方案"><option value="current">现行方案 · 一号 / 二号</option><option value="planned">优化方案 · 短环 1 / 全站 6</option></select></label></header>
-<main><aside id="sidebar"><section><h2>地图要素</h2><small>摆渡线路</small>
-<label><input type="checkbox" data-layer="first" checked><span class="layer-line" style="color:#ee8a11">→</span><span id="firstLabel">一号线</span></label>
-<label><input type="checkbox" data-layer="second" checked><span class="layer-line" style="color:#147bb6">→</span><span id="secondLabel">二号线</span></label>
-<small>道路通行方式</small><label><input type="checkbox" data-layer="shared" checked><i style="background:#b85521"></i>摆渡车与自行车共用</label>
-<label><input type="checkbox" data-layer="cycle" checked><i style="background:#38796c;height:2px"></i>仅自行车通行</label>
+<header><nav><strong>校园交通研究</strong><div><a href="#overview">研究背景</a><a href="#design">网络建模</a><a href="#model">行为模型</a><a href="#strategy">线路设计</a><a href="#options">其他优化策略</a><a href="#results">结果分析</a><a href="#simulation">地图仿真</a></div></nav></header>
+<div id="overview" data-page hidden><div class="hero"><article><small>北京师范大学 · 珠海校区</small><h1>校园通勤，<br>如何更准时？</h1><p>从宿舍楼门到教室，学生要走多远、换几次车、等多久？固定 15 辆车，从校园路网中搜索线路，用相同课表检验不同配车和信息服务。</p><div class="actions"><a class="primary" href="#design">研究方法</a><a href="#simulation">进入地图 ›</a><a href="校园交通研究报告.md">研究报告</a></div></article><canvas id="city" aria-label="现行两条摆渡线路与校园建筑示意"></canvas><footer>© OpenStreetMap contributors · 享坐车</footer></div>
+</div>
+<article id="design" data-page hidden>
+<h1>从校园地图到多层网络</h1>
+<p class="method">从南曦园去丽泽楼，路网连通，乘车却要换线。要解释这段通勤，先把道路能否通行、车辆在哪里停靠、学生何时到站分开计算。</p>
+<div class="grid"><section class="panel wide"><h2>同一张底图，三种通行规则</h2>
+<p>按校区边界裁切 OpenStreetMap 道路，在路口和楼门接入处分段。用享坐车截图校准站位，把 55 栋宿舍、21 处教学地点和 18 个站点接入路网。Python igraph 将全校表示为 651 个节点、758 条边。</p>
+<div class="row"><h2>校园合成路网</h2><button id="zoomRoads" aria-controls="roadPreview" aria-pressed="false">放大地图</button></div>
+<div id="roadPreview"><img src="data:image/png;base64,__EXTENSION__" width="3150" height="2940" alt="校园合成图，蓝色为摆渡车道，灰色为其他道路"></div>
+<div class="networkLayers">
+<figure><canvas data-mode="walk" aria-label="步行道路与楼门"></canvas><figcaption>步行</figcaption><p>双向通行，连接楼门与车站。</p></figure>
+<figure><canvas data-mode="bike" aria-label="可骑行道路"></canvas><figcaption>骑行</figcaption><p>按道路方向骑行，限骑段推行。取车取决于实时库存。</p></figure>
+<figure><canvas data-mode="bus" aria-label="摆渡车道与站点"></canvas><figcaption>摆渡车</figcaption><p>蓝线含可扩展车道，圆点为上下车站。换乘计入候车时间。</p></figure>
+</div>
+<details><summary>车行道路核查</summary><p>蓝色标出基础车道及可扩展路段。结合卫星图与现场反馈，纳入理工楼以西、乐育楼转角、图书馆及校名石外围。校名石连接段可双向，断头路允许折返。学三食堂南门瑞幸附近窄路仅供步行和骑行。实际通车还需复核路宽、门禁与转弯空间。</p></details>
+<details><summary>最短路径与网络压缩校验</summary><p>以道路长度为权重，用 Dijkstra 算法求终端间最短路。保留所选路径的边集，合并中间无分岔且无需保留的连续路段，记录原始边序及方向。对每层逐对比较压缩前后的距离。</p>
+<div class="ledger"><table><tr><th>网络</th><th>终端</th><th>边或弧</th><th>核对方向对数</th></tr><tr><td>步行</td><td>94</td><td>758 → 400</td><td>8,742</td></tr><tr><td>骑行</td><td>76</td><td>1,466 → 682</td><td>5,700</td></tr><tr><td>摆渡</td><td>18</td><td>137 → 34</td><td>306</td></tr></table></div>
+<p>摆渡层按基础车道校验。各层终端全部可达，距离在 0.000001 米容差内一致。压缩图用于校验距离。线路设计仍需完整道路，车辆实际走向由站序约束。</p></details></section></div><a class="next" href="#model">如何模拟一个教学日？ ›</a></article>
+<article id="model" data-page hidden><h1>先固定一个教学日</h1><p class="method">16,000 名学生、1,500 辆共享单车、15 辆摆渡车。现行两线配车 10＋5。每次比较都给同一批学生相同的课表，再按各方案重算出门时刻、方式和到达时间。</p><div class="grid"><section class="panel wide"><h2>每场独立有课概率 25%</h2><div class="schedule"><b>08:00</b><b>10:00</b><b>13:30</b><b>15:30</b><b>18:00</b><b>19:50</b></div><p>早八在 07:00 至 07:50 出发，按路程倒推出发时间。丽泽楼 A、B、C 栋与励耘楼合计占 50%，其余 17 栋合计占 50%，组内均分，上午、下午、晚上各两大课，同一时段内连课留在原楼。下节没课或进入午休就返宿。</p></section>
+<section class="panel"><h2>出门前</h2><p class="lead">学生用车辆位置估算走到站后能赶上的第一班车。</p><p>到站后，每个人都能观察现场队伍，重新决定等车或步行。</p></section>
+<section class="panel"><h2>走在路上</h2><p class="lead">看见单车，算一算还值不值得骑。</p><p>只在起点和步行途经的路口观察车辆，取车、解锁和骑行合计更快时，才在途中改骑。</p></section>
+<section class="panel wide"><div class="row"><h2>实验设置</h2><button id="expandRules">全部展开</button></div><div class="ledger" id="rules">
+<details open><summary>人群与资源</summary><p>16,000 名学生各自等概率入住 55 栋宿舍之一，平均每栋约 291 人。随机抽取 4,800 名自有车主，每程都骑自己的车，车辆随人移动。其余 11,200 人逐次选择方式。15 辆摆渡车每辆限乘 22 人，共 330 个座位。</p><p>1,500 辆共享单车每天从宿舍重新初始化。40 栋各 27 辆，随机 15 栋各 28 辆，教学楼初始为零。还车立即可借，全天自然流转。停车和建筑容量无限，忽略损坏、人工调运与跨日结存。</p></details>
+<details><summary>课表与上课地点</summary><p>08:00–09:40　10:00–11:40　13:30–15:10　15:30–17:10　18:00–19:40　19:50–21:30。每大课含两节 45 分钟课和 10 分钟内部休息。相邻大课间隔依次为 20、110、20、50、10 分钟。</p><p>学生和时段独立抽样，每天平均 1.5 大课，约 4,000 人同时上课。每个有课的时段独立选一次教学楼。午间统一返宿。下午末课和晚间首课都有课时，同楼原地等待，异楼直接前往晚课教学楼。仅模拟上课、晚饭时段转楼、返宿，忽略专业和班级关联。</p><p>新选地点先等概率选组，再组内等概率抽取。丽泽 A、B、C 和励耘楼首次各占 12.5%。其余各约 2.94%，包括未来教育大楼、图书馆、乐育、弘文、元白、金声、木铎、励教、文华苑图书馆（7 栋）、东一至东三、西一至西二、大讲堂、理科综合教学楼、理科楼。</p></details>
+<details><summary>出发、换楼与返宿</summary><p>每人按预计通勤时间、1 分钟入楼时间、个人提前量和单次波动倒推出门时间。车主按骑行估时，其他人取步行和该方案摆渡中较快者。摆渡含两端步行、每次候车半个估计班距、行驶和每站 15 秒。共享单车到出门时再判断。按各方案的站点、站序和配车分别估时。</p><p>个人提前量全天固定，服从对数正态分布（中位数 5 分钟，对数标准差 0.45）。提前量 x 为预计通勤、入楼时间、个人提前量与截断正态波动之和（原分布均值 0、标准差 1.5 分钟，限 ±3 分钟）。实际提前分钟数为 10 + 2.5 × ln(1 + exp((x − 10) / 2.5))，上限 60 分钟。短途平滑接近 10 分钟，长途接近原估计。以上参数为仿真假设。</p><p>同一时段的课间留在原楼。跨晚饭转楼时 17:10 出发，18:00 上课。返宿延迟采用对数正态分布（中位数 2 分钟，对数标准差 0.6，最多 16 分钟）。前程未结束时顺延。</p></details>
+<details><summary>道路、方向与速度</summary><p>76 个建筑入口、18 站，共 8,742 对有向地点路径。步行双向，骑行依道路方向，各按可行网络的实际米数找最短路。步行与推车 5、骑行 15、摆渡 20 km/h。楼前接入与弘文楼间通道推车通过。人流密度只用于展示。</p><p>119 段基础车道中 101 段单向、18 段双向。地图另含 64 段扩展候选，合计蓝色 183 段。回放按既定站序运行。其他骑行段共 545 段（含候选），另有 72 段楼前接入和 1 段楼间通道。</p></details>
+<details><summary>出行选择与迟到风险</summary><p>非车主在步行、起点有车时骑行、可乘摆渡之间抽样。以分钟计，步行前 5 分钟按原时长计，接下来 10 分钟按 1.3 倍计，超过 15 分钟的部分按 1.6 倍计。摆渡两端步行合计后同样加权。骑行含 1.5 分钟取用开销，乘车含两端接驳、候车、乘行与换乘。每种成本再加预计迟到分钟的 2 倍，返宿免加。</p><p>每种权重为 exp(−成本 / 2.5)，除以全部可选权重之和得到选择概率。每程独立抽样。1 元票价仅记录。时间权重、可见距离和排队反应均为实验假设。</p></details>
+<details><summary>共享单车的发现与归还</summary><p>出发只知本楼库存。步行前往目的地或放弃排队后，每到路径节点查看沿路可达 20 米内的停车点。观察限于当下节点，去赶车和下车接驳时专心步行。</p><p>比较剩余步行与取车步行＋1.5 分钟＋骑行，选最省时且优于步行的点。到车旁才能借，若已被借走则从该处继续步行。借车开销计入实际耗时，到目的地还车后再入楼。</p></details>
+<details><summary>站点、班距与上下客</summary><p>现行与信息增强组一号线 10 辆、二号线 5 辆，服务 17 站。双环组短环与全站环分别按 10＋5 和 2＋13 配车，服务 18 站。按实际步行距离选两端最近的服务站，同站排除乘车。优先直达，按车程距离选线，需要时换乘一次。</p><p>07:00 按纯行驶时间均匀铺车，连续循环，22:30 停止上客，候车者步行。忽略休整、充电、故障和主动控距。分线路和方向先到先上，先下后上。无人乘降直接通过，包括满载无人下车。停车秒数为 5＋2 × 下车人数＋3 × 上车人数。</p><a href="#design">查看完整站序 ›</a></details>
+<details><summary>小程序与现场决策</summary><p>两组用车辆位置推算走到站后能赶上的最早一班。以每段平均停靠 15 秒预测，估计班距 H 为含停站单圈时间除以配车数。换乘预留半个班距。</p><p>基线出门前只看车辆位置。到站后取同线同站最近 3 班下客后的余座，另加一班 22 座空车一起求平均，作为经验值。增强组出门前可看队伍，首班按实时余座估算。</p><p>两组到站都看现场。到站、每等 5 分钟和满载错过时复核。前方人数加自己若超过首班预计余座，超出人数除以经验值并向上取整，每多等一班加 H。满载错过后从下一班重算。若预计迟到，乘车比步行慢就离队；其余情况超过步行时间 × 1.15＋2 分钟才离队。</p></details>
+<details><summary>事件、热力图与复现</summary><p>离散事件按时间推进，00:00–24:00 每分钟采样，共 1,441 帧。道路每隔至多 2 米采样，网格边长 4 米，平滑带宽 12 米。步行、骑行、车内、候车及楼内学生共同计入，室内按轮廓铺开。空车不计人数，单车库存另绘。</p><p>种子 42 用于宿舍、课程、出发和选择抽样，43 用于自有车辆，44 用于单车余量。三组共用学生、课表和随机抽样，每组一次模拟。每分钟校验学生总数与共享车辆守恒。</p></details>
+</div></section></div><a class="next" href="#strategy">怎样选择线路与配车 ›</a></article>
+<article id="strategy" data-page hidden><h1>怎样让更多学生准时到课？</h1>
+<p class="method">决定两条线各走哪些路、依次停哪些站，以及 15 辆车如何分配。主目标是让每天迟到的上课人次最少。每次入楼晚于开课计一次，返宿和留楼续课不计。</p>
+<section class="research"><small>搜索范围　两条循环线 · 18 站 · 每线至少 1 辆</small><h2>先筛线路，再用全天通勤选配车</h2><p>现行线服务 17 站。搜索时加入国交中心，要求任意两站最多换乘一次。候选可以走核查过的扩展车道。模型允许低频服务，覆盖所有站点仍可能让部分学生等很久。</p></section>
+<div class="grid"><section class="panel"><h2>从道路生成 1,440 组线路</h2><p>沿允许行车的方向搜索闭环，加入可折返支路，核对转向与停站，得到 168 条候选线路。两两组合后，要求覆盖全部 18 站、最多换乘一次，共用的单行路方向一致。</p></section>
+<section class="panel"><h2>按上课需求筛选 20,160 种方案</h2><p>每组尝试 14 种配车。对 55 栋宿舍与 21 处教学地点，计算乘车比步行能节省多少时间，按课程概率加权。每组取最高分，前六组进入全天仿真。</p><details><summary>节省时间怎样估算？</summary><p>从步行时间减去两端接驳、候车与乘车时间，负值计零。每次候车取半个班距，按每站 15 秒估算停靠。全天仿真再逐车计算余座、排队与实际停靠。</p></details></section>
+<section class="panel wide"><h2>84 种方案，怎样决定谁入选？</h2><p>六组线路各重试 1＋14 到 14＋1 的全部配车，分别跑相同的三个教学日，共 252 次。按日均迟到排序，另选一组兼顾通勤时间与宿舍差距的方案。两组确定后，再换十组课表检验。</p><div class="ledger" id="shortlistTable"></div>
+<p>组合 4 的静态估算偏向全站环 11 辆、局部环 4 辆。加入排队、改乘与提前出发后，这样配车日均迟到 1,860.7 人次。调到 1＋14 后降为 575.3 人次，平均耗时却从 10.61 增至 10.76 分钟。</p></section>
+<section class="panel wide"><div class="row"><h2>查看站序与三日筛选结果</h2><select id="routeChoice" aria-label="入围线路组合"></select></div>
+<p id="routeNames"></p><small>日均迟到人次 · 点击柱形查看配车，横轴为第一条线的车辆数</small><div id="allocationChart"></div><p id="allocationReadout" aria-live="polite"></p>
+<details><summary>怎样从 84 种配车中选出两组？</summary><p>每种配车模拟相同的三个教学日。准时优先取日均迟到最少的方案。四指标折中方案同时看迟到、平均耗时、耗时第 95 百分位和宿舍间平均耗时极差。各项分别与该项最低值相比，选择最大相对差距最小的方案。</p></details></section></div>
+<section class="research"><h2>入选的两组线路</h2><p>组合 4 和组合 6 都给全站环 1 辆、局部环 14 辆。配车数字按站序显示顺序排列。两组经过的道路不同，模型保留每段的行驶方向。结论限于入围方案，初筛可能遗漏高峰表现更好的线路。</p><button id="bestLate">准时优先 · 组合 4</button><button id="bestTrade">四指标折中 · 组合 6</button></section>
+<a class="next" href="#options">还有哪些调整能改善通勤？ ›</a></article>
+<article id="options" data-page hidden><h1>出门前多知道一点，会改变选择吗？</h1><p class="method">以下实验都用现行两条线、17 个站和 10＋5 配车。信息实验逐项开放数据，单车实验单独改变早晨库存。</p>
+<div class="grid"><section class="panel"><h2>只增加排队人数</h2><p>基线学生能看车辆位置，到站后能看队伍。现在出门时就能看对应线路和方向的队伍，用最近三班下客后的余座和一班 22 座空车的平均值，估算一班能接多少人。</p></section>
+<section class="panel"><h2>再增加实时余座</h2><p>第一班的余座改用 22 减去当前载客数。若排在自己前面的人加上自己超过余座，就把多等的班次计入预测。后续班次仍按经验余座估算。</p></section>
+<section class="panel wide"><h2>同一趟车，三种候车预期</h2><p>假设到站后 2 分钟来车，班距 4 分钟，前面有 12 人。经验余座 10 个，首班实际显示余座 2 个。</p><div class="ledger"><table><tr><th>出门时可见</th><th>预计额外等车</th><th>预计候车</th></tr><tr><td>车辆位置</td><td>0 班</td><td>2 分钟</td></tr><tr><td>位置与队伍</td><td>1 班</td><td>6 分钟</td></tr><tr><td>位置、队伍与余座</td><td>2 班</td><td>10 分钟</td></tr></table></div><p>预测候车时间进入门到门耗时。预计每迟到 1 分钟，再增加 2 分钟选择成本。无自有车的学生据此重新计算步行、可用单车和摆渡车的选择概率。出发计划仍按平均班距制定，实时信息在出门选方式时生效。</p></section>
+<section class="panel wide"><h2>把更多共享单车留在远端宿舍</h2><p>按各教学楼的上课概率计算每栋宿舍的平均步行时间，再按时间比例分配 1,500 辆车。每栋从原来的 27 或 28 辆变为 17 至 42 辆。白天随学生骑行自然流转。检验远端宿舍获益能否抵消近端缺车的影响。</p></section></div><a class="next" href="#results">查看同一批课表上的表现 ›</a></article>
+<article id="results" data-page hidden><h1>十组课表，同场比较</h1><p class="method">每组使用相同的学生、课程和随机抽样，日均 20,930.2 次上课通勤。以下结果取十天均值。线路筛选的三个教学日单独计算。</p><section class="research"><small>线路设计 · 独立检验</small><h2>换一批课表，效果如何？</h2><p id="searchSummary"></p><div class="scroll" id="searchResults"></div><p>各列为日均值。耗时与宿舍差距以分钟计，乘车仅统计上课行程。搜索固定两条线和 18 个站，现行线设 17 站。预设双环用于同站数比较。</p></section><section class="research" id="study"><small>分项对照 · 日均迟到人次</small><h2>哪一项调整带来了改善？</h2><p id="studyText"></p><div id="studyBars"></div><p>按步行时间摆车后，宿舍差距从 7.14 降到 6.63 分钟，日均迟到增加 1.6 人次。十天中有六天迟到减少，改善方向不稳定。</p><details><summary>查看时间、候车与宿舍差距</summary><div class="scroll" id="studyTable"></div><p>两项信息实验和单车实验均用现行 10＋5。预设双环 10＋5 同时改线并增设国交中心，双环 2＋13 只改变配车。P95 表示 95% 的上课行程在该时间内完成。候车均值仅覆盖选择候车者，峰值为全校同时候车人数的每日最大值。种子 1102 至 1192，步长 10。</p></details></section>
+<h2>地图回放 · 单日示例</h2><p>种子 42 用于逐时查看现行、信息增强和预设双环三组的运行细节。</p><div class="grid"><section class="panel wide"><div class="row"><h2>预设对照组 · 地图回放</h2><select id="fleet" aria-label="配车方案"><option value="current">现行 · 10 + 5</option><option value="informed">小程序增强 · 10 + 5</option><option value="planned">短环与全站环 · 2 + 13</option></select></div><div id="rails"></div><a id="preview" href="#simulation">在地图查看 ›</a></section><section class="panel wide"><div class="row"><h2>示例日 · 上课准时率</h2><small>同一教学日 · 单次配对仿真</small></div><div class="highlights" id="scores"></div><p id="insight" class="lead"></p><div class="ledger" id="measures"></div><a href="#model">查看实验设置 ›</a></section><section class="panel wide"><div class="row"><h2>各场迟到人次</h2><small><select id="contrast" aria-label="对照组"><option value="informed">小程序增强</option><option value="planned">短环与全站环</option></select></small></div><p>现行 10 + 5　 <b id="pairName"></b></p><div class="chart" id="sessions"></div></section>
+</div></article>
+<main id="simulation" data-page hidden><aside id="sidebar"><select id="scheme" aria-label="线路方案"><option value="current">现行方案 · 一号 / 二号</option><option value="informed">小程序增强 · 一号 / 二号</option><option value="planned">预设双环 · 短环 2 / 全站 13</option></select><section><h2>地图要素</h2>
+<label><input type="checkbox" data-layer="shared" checked><i style="background:#2869a1"></i>摆渡车通行路网</label>
+
+<small>摆渡线路</small>
+<label><input type="checkbox" data-layer="first"><span class="layer-line" style="color:#ee8a11">→</span><span id="firstLabel">一号线</span></label>
+<label><input type="checkbox" data-layer="second"><span class="layer-line" style="color:#147bb6">→</span><span id="secondLabel">二号线</span></label>
+
 <small>仿真示意</small>
-<label><input type="checkbox" data-layer="flow" checked><i style="background:linear-gradient(90deg,#208fc4,#29b9a7,#f4cc45,#da4d40,#760e53)"></i>连续人流热力图</label>
-<label><input type="checkbox" data-layer="bikeStock" checked><i style="background:#263646;width:6px;height:13px;border:1px solid white;outline:1px solid #263646;margin:0 6px"></i>共享单车分布</label>
+<label><input type="checkbox" data-layer="flow"><i style="background:linear-gradient(90deg,#208fc4,#29b9a7,#f4cc45,#da4d40,#760e53)"></i>连续人流热力图</label>
+<label><input type="checkbox" data-layer="bikeStock"><i style="background:#263646;width:6px;height:13px;border:1px solid white;outline:1px solid #263646;margin:0 6px"></i>共享单车分布</label>
 <small>校园地点</small>
-<label><input type="checkbox" data-layer="dorm" checked><span style="color:#735690">■</span>宿舍楼</label>
-<label><input type="checkbox" data-layer="classroom" checked><span style="color:#295d93">▲</span>教学楼</label>
-<label><input type="checkbox" data-layer="entrance" checked>◇ 楼门</label>
-<label><input type="checkbox" data-layer="stops" checked>○ 全部建模站点与站名</label>
+<label><input type="checkbox" data-layer="dorm"><span style="color:#735690">■</span>宿舍楼</label>
+<label><input type="checkbox" data-layer="classroom"><span style="color:#295d93">▲</span>教学楼</label>
+<label><input type="checkbox" data-layer="entrance">◇ 楼门</label>
+<label><input type="checkbox" data-layer="stops">○ 站点与站名</label>
 <label><input type="checkbox" data-layer="boundary" checked>校区边界</label>
 <label><input type="checkbox" data-layer="barrier">OSM 门禁与路障</label></section>
 <section><h2>地点间最短路径</h2>
@@ -32,8 +126,8 @@ body{height:100dvh;display:flex;flex-direction:column}header{flex:none;padding:1
 <button id="clear" hidden>清除路径</button></section>
 
 <div id="detail" class="detail" aria-live="polite"></div>
-</aside><div class="workspace"><div class="stage"><canvas id="map" aria-label="可缩放的校园站点与道路地图"></canvas><div class="views"><button id="corridor" aria-pressed="true">线路全览</button></div><button class="mobile-toggle" id="layers">图层与站点</button><div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button></div></div><div class="simulation">
-<div><h2>全天仿真 · 示意</h2><output class="clock" id="clock" for="time">07:50</output></div>
+</aside><div class="workspace"><div class="stage"><canvas id="map" aria-label="可缩放的校园站点与道路地图"></canvas><div class="views"><button id="corridor" aria-pressed="true">全校地图</button></div><button class="mobile-toggle" id="layers">图层与路线</button><div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button></div></div><div class="simulation">
+<div><h2>全天回放</h2><output class="clock" id="clock" for="time">07:50</output></div>
 <div class="timebar"><input class="timeline" type="range" id="time" min="0" max="1440" value="470" step="1" aria-label="仿真时刻"><div class="ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>
 <div class="playback"><button id="play">▶ 播放</button><select id="speed" aria-label="播放速度"><option value="1">1 分钟/秒</option><option value="10" selected>10 分钟/秒</option><option value="60">1 小时/秒</option></select></div>
 <div class="summary" id="simStatus"></div></div></div></main>
@@ -44,8 +138,8 @@ body{height:100dvh;display:flex;flex-direction:column}header{flex:none;padding:1
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('#map'), ctx=canvas.getContext('2d');
 const ink='#123e35';
-const visible={first:true,second:true,flow:true,bikeStock:true,shared:true,cycle:true,boundary:true,stops:true,entrance:true,dorm:true,classroom:true,barrier:false};
-const palette={first:'#ee8a11',second:'#147bb6',shared:'#b85521',cycle:'#38796c',dorm:'#735690',classroom:'#295d93',route:'#672687',walk:'#444652'};
+const visible={first:false,second:false,flow:false,bikeStock:false,shared:true,boundary:true,stops:false,entrance:false,dorm:false,classroom:false,barrier:false};
+const palette={first:'#ee8a11',second:'#147bb6',shared:'#2869a1',cycle:'#a5b1c0',dorm:'#735690',classroom:'#295d93',route:'#672687',walk:'#444652'};
 const font='"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 const {features,planned_lines,current_service}=JSON.parse($('#data').textContent);
 
@@ -79,6 +173,7 @@ const schemes={
  current:current_service.lines.map((l,i)=>buildLine(l,i,true)),
  planned:planned_lines.map((l,i)=>buildLine(l,i,false))
 };
+schemes.informed=schemes.current;
 let scheme='current',lines=schemes.current;
 const rides=new Map();
 function directRide(line,a,b){
@@ -146,7 +241,7 @@ let activePath=null, legs=[];
 function calculate(){
  const home=$('#home').value,school=$('#school').value,mode=$('#mode').value;
  const record=paths.find(p=>p.origin_id===home&&p.destination_id===school);
- activePath=record&&mode==="bus"&&scheme==="current"?currentTrip(record):record;
+ activePath=record&&mode==="bus"&&scheme!=="planned"?currentTrip(record):record;
  legs=[];$('#clear').hidden=!home&&!school;
  const result=$('#result');result.replaceChildren();
  $('#swap').disabled=!home&&!school;
@@ -185,7 +280,7 @@ let W=0,H=0,scale=1,cx=0,cy=0,preset='corridor',selected=null,raf=0;
 const screen=(x,y)=>[(x-cx)*scale+W/2,(y-cy)*scale+H/2];
 function fit(name){
  preset=name;
- const dataset=name==='route'?legs.flatMap(leg=>leg.ids.map(id=>drawEdges.get(Math.abs(id)))):groups.shared;
+ const dataset=name==='route'?legs.flatMap(leg=>leg.ids.map(id=>drawEdges.get(Math.abs(id)))):groups.boundary;
  const b=dataset.map(f=>f.box);
  const x0=Math.min(...b.map(q=>q[0])),x1=Math.max(...b.map(q=>q[2])),y0=Math.min(...b.map(q=>q[1])),y1=Math.max(...b.map(q=>q[3]));
  const px=Math.min(78,W*.115),py=Math.min(70,H*.12);
@@ -194,7 +289,7 @@ function fit(name){
 }
 function custom(){preset='custom';$('#corridor').setAttribute('aria-pressed','false')}
 function refresh(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw(ctx,W,H)})}
-function resize(){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;const ratio=devicePixelRatio||1;canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);if(preset!=='custom')fit(preset);else refresh()}
+function resize(){if($("#simulation").hidden)return;const r=canvas.getBoundingClientRect();W=r.width;H=r.height;const ratio=devicePixelRatio||1;if(canvas.width!==Math.round(W*ratio)) canvas.width=Math.round(W*ratio);if(canvas.height!==Math.round(H*ratio)) canvas.height=Math.round(H*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);if(preset!=='custom')fit(preset);else refresh()}
 function onMap(f){const b=f.box;return b[2]>=cx-W/2/scale && b[0]<=cx+W/2/scale && b[3]>=cy-H/2/scale && b[1]<=cy+H/2/scale}
 function path(c,f,offset=0){
  c.beginPath();
@@ -217,6 +312,11 @@ function drawRoads(c,kind,color,width,dash=[]){
  c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=width;
  for(const f of groups[kind]||[]){if(onMap(f)){path(c,f);c.stroke()}}
  c.setLineDash([]);
+}
+// 将可延长线路的道路与现行车道合并显示，运营线路仍按班次数据绘制。
+const shuttleEdges = new Set(groups.shared.map(road=>road.p.edge_id));
+for(const [first,last] of [[3, 4], [86, 87], [100, 103], [111, 115], [266, 274], [288, 289], [301, 307], [309, 311], [333, 333], [339, 340], [379, 379], [524, 524], [609, 630], [644, 646]]){
+ for(let id=first;id<=last;id++)shuttleEdges.add(id);
 }
 function drawLines(c){
  for(const f of groups.shared){
@@ -303,28 +403,40 @@ function gateSymbol(c,x,y,estimated,chosen){
  c.fillRect(-3,-3,6,6);c.strokeRect(-3,-3,6,6);c.restore();
 }
 function draw(c,w,h){
- c.save();c.beginPath();c.rect(0,0,w,h);c.clip();c.fillStyle='#eeeee6';c.fillRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
- polygons(c,'boundary','#f5f4e9');polygons(c,'green','#dbe6d4');polygons(c,'water','#b6d9df','#9fcbd1');polygons(c,'sport','#d8e3c8','#bdcbb9');polygons(c,'building','#dcdad0','#c8c8bd');
- for(const k of roadKinds)drawRoads(c,k,'#c9c9bb',k==='outside'?2.4:3.8);
- for(const k of roadKinds)drawRoads(c,k,'#fcfcf6',k==='outside'?1.4:2.5);
- if(visible.boundary)drawRoads(c,'boundary','#7c7390',1.4,[8,5]);
- if(visible.cycle)drawRoads(c,'cycle',palette.cycle,1.5);
- if(visible.shared){drawRoads(c,'shared','#fffaf0',5.1);drawRoads(c,'shared',palette.shared,3.2)}
- drawRoads(c,'walk_link',palette.walk,1.8,[3,3]);
+ if(!w || !h)return;
+ c.save();c.beginPath();c.rect(0,0,w,h);c.clip();c.fillStyle='white';c.fillRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
+ polygons(c,'boundary','#f8fafb');polygons(c,'water','#c9e8f8');polygons(c,'sport','#d5e9d8');polygons(c,'building','#dce2ea');
+ if(visible.boundary)drawRoads(c,'boundary','#b6c2ca',1);
+ drawRoads(c,'cycle',palette.cycle,1);
+ drawRoads(c,'walk_link',palette.cycle,1,[3,3]);
+ if(visible.shared){
+  c.strokeStyle=palette.shared;
+  c.lineWidth=3.2;
+  for(const id of shuttleEdges){
+   const road=drawEdges.get(id);
+   if(onMap(road)){path(c,road);c.stroke()}
+  }
+ }
+ if(visible.shared && scale>0.65){
+  const [left,top]=drawEdges.get(5).lines[0][0];
+  const [right,bottom]=drawEdges.get(85).lines[0][0];
+  const [x,y]=screen((left+right)/2,(top+bottom)/2);
+  text(c,'校名石广场',x,y,12,'#25384b',600,'center',true);
+ }
  drawDemand(c);drawLines(c);
  if(visible.barrier)for(const f of groups.barrier||[]){if(onMap(f)){const [x,y]=screen(f.box[0],f.box[1]);c.fillStyle='#6c4f57';c.fillRect(x-3,y-3,6,6)}}
  for(const leg of legs){
   for(const id of leg.ids){const e=drawEdges.get(Math.abs(id));path(c,e);c.strokeStyle=leg.walk?palette.walk:palette.route;c.setLineDash(leg.walk?[4,4]:[]);c.lineWidth=leg.walk?3.2:4.5;c.stroke()}
  }c.setLineDash([]);
- if(selected?.p.edge_id && visible[selected.p.kind]){
+ if(selected?.p.edge_id && (selected.p.kind==='cycle'||visible[selected.p.kind])){
   path(c,selected);c.setLineDash([3,4]);c.lineWidth=2;c.strokeStyle=ink;c.stroke();c.setLineDash([]);
  }
- const places=new Set(['丽泽湖','风雨操场','赤花山','理工综合体','荷香湖','燕华苑','蜻蜓湾','中心湖']);
+ const places=new Set(['学三食堂','乐育楼','图书馆','励耘楼','木铎楼','元白楼','励教楼','游泳馆','丽泽湖','风雨操场','赤花山','理工综合体','荷香湖','燕华苑','蜻蜓湾','中心湖']);
  for(const kind of ['water','green','building','sport']){
   for(const f of groups[kind]||[]){
    if(!places.has(f.p.name)||!onMap(f))continue;
    const b=f.box, span=(b[2]-b[0])*scale;
-   if(span<f.p.name.length*13+10||span>W*1.1)continue;
+   if((scale<1.1 && W>510 && kind==='building')||span<f.p.name.length*13+10||span>W*1.1)continue;
    const x=(b[0]+b[2])/2,y=(b[1]+b[3])/2;
    if(visible.stops&&stops.some(s=>Math.abs(s.box[0]-x)*scale<57&&Math.abs(s.box[1]-y)*scale<30))continue;
    const pos=screen(x,y);
@@ -338,6 +450,17 @@ function draw(c,w,h){
   if(chosen)dot(c,x,y,8,'white',palette.route);
   buildingSymbol(c,b.p.kind,x,y);
   if(scale>1.65||chosen||selected===b)text(c,b.p.name,x+6,y+10,11,palette[b.p.kind],650,'left',true);
+ }
+ if(!visible.stops && scale<1.1 && W>510){
+  const landmarks=['理工楼','海华三栋','学三食堂','丽泽楼','木铎楼','元白楼','图书馆','励耘楼','学一食堂','游泳馆','励教楼','关东桥'];
+  const placed=[];
+  for(const stop of stops){
+   if(!landmarks.includes(stop.p.name)||!onMap(stop))continue;
+   const [x,y]=screen(...stop.lines[0][0]);
+   if(placed.some(([a,b])=>Math.abs(a-x)<57&&Math.abs(b-y)<18))continue;
+   placed.push([x,y]);
+   text(c,stop.p.name,x,y-14,12,'#25384b',600,'center',true);
+  }
  }
  drawStops(c);
  for(const g of groups.entrance){
@@ -369,12 +492,12 @@ const kinds={walk_link:'楼间通道',access:'楼前接入',shared:'摆渡车与
 let selectedBikeArea=null;
 function details(f){
  selectedBikeArea=null;selected=f;const panel=$('#detail');panel.replaceChildren();if(!f){refresh();return}
- const p=f.p, title=document.createElement('strong');title.textContent=p.name||kinds[p.kind];panel.append(title);
+ const p=f.p, title=document.createElement('strong');title.textContent=p.name||(shuttleEdges.has(p.edge_id)?'摆渡车通行路网':kinds[p.kind]);panel.append(title);
  let msg;
  if(p.kind==='stop'){const serving=lines.filter(l=>l.stops.includes(p.name)).map(l=>l.title);msg=(serving.join('、')||'所选方案未设停靠')+' · '+(p.location_note||('截图 '+p.frame+' · 站位估计'))+'（WGS84） '+f.ll[0].toFixed(5)+'° E，'+f.ll[1].toFixed(5)+'° N'}
  else if(p.kind==='dorm'||p.kind==='classroom'){msg=kinds[p.kind]+' · '+p.entrance_ids.length+' 处建模入口：'+groups.entrance.filter(g=>g.p.building_id===p.poi_id).map(g=>g.p.label+'（'+g.p.source+'）').join('、')}
  else if(p.kind==='entrance'){msg=p.label+' · '+p.source+' · 距路网约 '+Math.round(p.access_m)+' 米'}
- else{msg=[kinds[p.kind],p.highway||p.barrier,scheme==='planned'&&p.bus_flow?((p.bus_flow==='both'?'两向通行':'单向通行')+' · '+p.bus_basis):'',p.length_m!=null?p.length_m.toFixed(1)+' 米':'',p.osm,...['access','vehicle','motor_vehicle','psv','bus','oneway','oneway:bus','width','maxwidth','maxheight','maxweight'].filter(k=>p[k]).map(k=>k+'='+p[k])].filter(Boolean).join(' · ')}
+ else{msg=[shuttleEdges.has(p.edge_id)?'摆渡车通行路网':kinds[p.kind],p.highway||p.barrier,scheme==='planned'&&p.bus_flow?((p.bus_flow==='both'?'两向通行':'单向通行')+' · '+p.bus_basis):'',p.length_m!=null?p.length_m.toFixed(1)+' 米':'',p.osm,...['access','vehicle','motor_vehicle','psv','bus','oneway','oneway:bus','width','maxwidth','maxheight','maxweight'].filter(k=>p[k]).map(k=>k+'='+p[k])].filter(Boolean).join(' · ')}
  panel.append(document.createTextNode(msg));
  const snap=document.createElement('p');snap.id='snapshotDetail';panel.append(snap);
  describeSnapshot();
@@ -405,10 +528,11 @@ function pick(x,y){
  let nearest=null,dist=7/scale;
  for(const k of ['shared','cycle','access','walk_link','outside']){
   for(const f of groups[k]||[]){const b=f.box;if(wx<b[0]-dist||wx>b[2]+dist||wy<b[1]-dist||wy>b[3]+dist)continue;
-   if(k!=='outside'&&!visible[k]&&!(visible.flow&&counts.has(f.p.edge_id)))continue;
+   if(k!=='outside'&&k!=='cycle'&&!visible[k]&&!(visible.flow&&counts.has(f.p.edge_id)))continue;
    for(const row of f.lines){for(let i=1;i<row.length;i++){const d=nearSegment(wx,wy,row[i-1],row[i]);if(d<dist){nearest=f;dist=d}}}
   }
  } details(nearest);
+ if(nearest){$("#sidebar").classList.add("open");$("#detail").scrollIntoView({block:"nearest"})}
 }
 let drag;
 canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,cx,cy];canvas.setPointerCapture(e.pointerId)};
@@ -447,7 +571,7 @@ const bikeAreas=[...bikeZones].map(([name,points])=>{
 const availableBikes=(marker,stock)=>marker.indices.reduce((sum,i)=>sum+stock[i],0);
 const bikeModes=[bikeAreas,bikePoints].map(markers=>{
  let maximum=1;
- for(const key of ['current','planned']){
+ for(const key of ['current','informed','planned']){
   for(const stock of sim[key].stock){
    for(const marker of markers)maximum=Math.max(maximum,availableBikes(marker,stock));
   }
@@ -650,4 +774,244 @@ $('#scheme').onchange=setScheme;
 setScheme();
 
 new ResizeObserver(resize).observe(canvas);
+
+const searchData = __SEARCH__;
+const {selection, balanced, fastest, test} = searchData;
+const routeChoice = $('#routeChoice');
+searchData.shortlist.forEach(([score, pair], i) => {
+  routeChoice.add(new Option(`组合 ${i+1} · ${score.toFixed(3)} 分钟节时`, i));
+});
+function showAllocation(index) {
+  const [pair, fleet] = selection.cases[index];
+  const row = selection.averages[index];
+  routeChoice.value = Math.floor(index / 14);
+  $('#routeNames').innerHTML = pair.map((id,i) => `<b>${i ? 15-fleet : fleet} 辆</b>　${searchData.lines[id].stops.join(' → ')}`).join('<br>');
+  const peak = Math.max(...selection.averages.map(d => d.late));
+  const chart = $('#allocationChart');
+  chart.replaceChildren();
+  selection.averages.forEach((d,i) => {
+    if (Math.floor(i / 14) !== Number(routeChoice.value)) return;
+    const button = document.createElement('button');
+    button.style.height = `${100*d.late/peak}%`;
+    button.title = `第一条线 ${i%14+1} 辆，迟到 ${d.late.toFixed(1)} 人次`;
+    button.setAttribute('aria-pressed', i === index);
+    button.innerHTML = `<span>${i%14+1}</span>`;
+    button.onclick = () => showAllocation(i);
+    chart.append(button);
+  });
+  $('#allocationReadout').textContent = `${index===balanced?'四指标折中方案 · ':index===fastest?'准时优先 · ':''}${fleet}＋${15-fleet}　迟到 ${row.late.toFixed(1)} 人次，平均 ${row.mean_time.toFixed(2)} 分钟，P95 ${row.p95.toFixed(2)} 分钟，宿舍差距 ${row.home_gap.toFixed(2)} 分钟。`;
+}
+routeChoice.onchange = () => showAllocation(14*Number(routeChoice.value)+searchData.shortlist[routeChoice.value][2]-1);
+const screeningRows = searchData.shortlist.map(([,pair,k],i)=>{
+  const start = i*14;
+  const rows = selection.averages.slice(start,start+14);
+  const minLate = Math.min(...rows.map(row=>row.late));
+  const best = rows.findIndex(row=>row.late===minLate)+1;
+  return `<tr><td>组合 ${i+1}</td><td>${k}＋${15-k}</td><td>${best}＋${15-best}</td><td>${minLate.toFixed(1)}</td></tr>`;
+});
+$('#shortlistTable').innerHTML = `<table><tr><th>线路</th><th>静态节时最多</th><th>仿真迟到最少</th><th>日均迟到人次</th></tr>${screeningRows.join('')}</table>`;
+function inspectPlan(index){
+  showAllocation(index);
+  $('#routeChoice').closest('section').scrollIntoView({block:'center'});
+}
+$('#bestLate').onclick = ()=>inspectPlan(fastest);
+$('#bestTrade').onclick = ()=>inspectPlan(balanced);
+showAllocation(fastest);
+const searchNames = ['现行 10＋5','预设双环 2＋13', ...[balanced, fastest].map((id,i) => {
+  const k = selection.cases[id][1];
+  return `${i?'准时优先':'四指标折中'} · 组合 ${Math.floor(id/14)+1}　${k}＋${15-k}`;
+})];
+$('#searchResults').innerHTML = `<table><thead><tr><th>方案</th><th>迟到人次</th><th>平均耗时</th><th>P95</th><th>宿舍差距</th><th>乘车人次</th></tr></thead><tbody>${test.averages.map((d,i)=>`<tr><td>${searchNames[i]}</td>${['late','mean_time','p95','home_gap','bus'].map(key=>`<td>${d[key].toFixed(['late','bus'].includes(key)?1:2)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+$('#searchSummary').textContent = '准时优先方案把 14 辆车放在木铎楼、励耘楼与关东桥之间的局部环线，全站环只留 1 辆。与预设双环相比，日均少迟到 372.9 人次，乘车减少 528 人次，步行增加 43 米，耗时第 95 百分位增加 1.27 分钟。若要求长耗时行程和宿舍差距同时改善，两组入选方案均未达标。';
+const studyRuns = __STUDY__;
+const studyLabels = ['现行 10＋5','队伍与余座','双环 10＋5','双环 2＋13','只看队伍','按距离摆车'];
+const averages = studyLabels.map((name,i)=>{
+ const days=Object.values(studyRuns).map(day=>day[i]);
+ return Object.fromEntries(Object.keys(days[0]).map(key=>[key,days.reduce((sum,d)=>sum+d[key],0)/days.length]));
+});
+const [baseDay,infoDay,ringDay,splitDay,queueDay]=averages;
+$('#studyText').textContent=`改用双环后，日均迟到减少 ${(baseDay.late-ringDay.late).toFixed(1)} 人次。再将配车调至 2＋13，进一步减少 ${(ringDay.late-splitDay.late).toFixed(1)} 人次。在现行线上，提前看到队伍使日均迟到减少 ${(baseDay.late-queueDay.late).toFixed(1)} 人次，再公开余座又减少 ${(queueDay.late-infoDay.late).toFixed(1)} 人次。`;
+const maxLate=Math.max(...averages.map(d=>d.late));
+$('#studyBars').innerHTML=[0,2,3,4,1,5].map(i=>`<div class="studyrow"><span>${studyLabels[i]}</span><i style="width:${100*averages[i].late/maxLate}%"></i><b>${averages[i].late.toFixed(1)}</b></div>`).join('');
+$('#studyTable').innerHTML=`<table><thead><tr><th>方案</th><th>通勤 / 分</th><th>P95 / 分</th><th>候车 / 分</th><th>峰值 / 人</th><th>宿舍差距 / 分</th></tr></thead><tbody>${averages.map((d,i)=>`<tr><td>${studyLabels[i]}</td>${['mean_time','p95','mean_wait','peak_queue','home_gap'].map(k=>`<td>${d[k].toFixed(2)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const scenarioKeys = ['current','informed','planned'];
+const titles = ['现行基线','小程序增强','双环方案'];
+const formatValue = n => n.toLocaleString('zh-CN',{maximumFractionDigits:2});
+const onTime = d => (100-100*d.late/d.trips).toFixed(2)+'%';
+$('#scores').innerHTML=scenarioKeys.map((key,i)=>`<div>${titles[i]}<b>${onTime(sim[key].daily)}</b></div>`).join('');
+const change = sim.informed.daily.late - sim.current.daily.late;
+$('#insight').textContent=`同样的 ${formatValue(sim.current.daily.trips)} 次上课通勤，提前看到队伍和载客量后，迟到${change>0?'增加':'减少'} ${Math.abs(change)} 人次。`;
+function comparison(rows){
+ const headings=titles.map(title=>`<th>${title}</th>`).join('');
+ const body=rows.map(([label,get])=>`<tr><td>${label}</td>${scenarioKeys.map(key=>{
+   const run=sim[key];return `<td>${formatValue(get(run.daily,run.behavior,run))}</td>`;
+ }).join('')}</tr>`).join('');
+ return `<table><thead><tr><th>指标</th>${headings}</tr></thead><tbody>${body}</tbody></table>`;
+}
+const core=[['早八平均出门 / 7 时后分钟',(d,b,r)=>r.morning.mean_departure-420],['上课通勤人次',d=>d.trips],['迟到人次',d=>d.late],['累计迟到 / 分',d=>d.late_minutes],['迟到超 5 分',d=>d.late-d.within_five],['平均通勤 / 分',d=>d.mean_time],['P95 耗时 / 分',d=>d.p95],['平均候车 / 分',d=>d.mean_wait],['步行与推车 / 米',d=>d.walk_m],['宿舍差距 / 分',d=>d.home_gap]];
+const extras=[['迟到人数',d=>d.students],['迟到 ≤ 1 分',d=>d.entry_minute],['迟到 ≤ 5 分',d=>d.within_five],['迟到超 20 分',d=>d.over_twenty],['晚饭转楼迟到',d=>d.transfer_late],['扣除候车可准时',d=>d.wait_decisive],['参与候车',d=>d.queued],['早八出发',(d,b,r)=>r.morning.trips]];
+for(const [mode,label] of Object.entries({walk:'步行',private:'自有车',shared:'共享车',bus:'摆渡车'})){
+ extras.push([label+'人次',d=>d.by_mode[mode].trips],[label+'迟到',d=>d.by_mode[mode].late],[label+'迟到率 %',d=>100*d.by_mode[mode].late/d.by_mode[mode].trips]);
+}
+const operations=[['途中借车',(d,b)=>b.encounters],['途中取车扑空',(d,b)=>b.missed_pickups],['放弃排队',(d,b)=>b.left_queue],['满载未上车',(d,b)=>b.denied],['候车峰值',d=>d.peak_queue],['楼外人数峰值',d=>d.peak_outdoor]];
+for(const i of [0,1]){
+ for(const [name,field] of Object.entries({'单圈 km':'cycle_km','全天班距 / 分':'headway_min','早班距 / 分':'peak_headway_min','上车人次':'boarded','停站次数':'stops','满载通过':'full_skips'}))operations.push([`${i+1} · ${name}`,(d,b,r)=>r.service[i][field]]);
+}
+$('#measures').innerHTML=comparison(core)+`<small>出发至入楼含 1 分钟进楼，超过上课时刻即迟到。仅计实际前往上课的行程，留楼续课和返宿除外。P95 为 95% 行程可完成的时间。候车均值含离队者，分母为参加排队的上课行程。宿舍差距取按居住宿舍分组的平均通勤时长极差。</small>
+<details><summary>迟到分布与出行方式</summary>${comparison(extras)}<p>按实际方式归类，已乘车的混合行程计入摆渡。迟到按次累计，人数按学生去重。</p></details>
+<details><summary>全天车辆与站点</summary>${comparison(operations)}<p>含返宿。满载未上车逐车逐人计次。班距按站序起点同向通过计算，早班距取 07:00–08:00。双环的 1、2 分别为短环和全站环。</p></details>`;
+function renderSessions(){
+ const key=$('#contrast').value;
+ const label=titles[scenarioKeys.indexOf(key)];
+ $('#pairName').textContent=label;
+ const baseline=sim.current.daily.late_by_start, other=sim[key].daily.late_by_start;
+ const peak=Math.max(...Object.values(baseline),...Object.values(other));
+ $('#sessions').replaceChildren();
+ for(const [minute,total] of Object.entries(baseline)){
+  const stamp=new Date(minute*60000).toISOString().slice(11,16);
+  const button=document.createElement('button');
+  button.title=`回放 ${stamp} · 现行 ${total}，${label} ${other[minute]}`;
+  button.innerHTML=`${total} <b>${other[minute]}</b><div><i style="height:${100*total/peak}%"></i><i style="height:${100*other[minute]/peak}%"></i></div>${stamp}`;
+  button.onclick=()=>{simMinute=Number(minute);$('#scheme').value=key;setScheme();location.hash='simulation'};
+  $('#sessions').append(button);
+ }
+}
+$('#contrast').onchange=renderSessions;
+renderSessions();
+function renderFleet(){
+ const key = $('#fleet').value;
+ $('#rails').innerHTML = schemes[key].map((route,index)=>`
+  <p>${route.title} · ${sim[key].service[index].vehicles} 辆</p>
+  <div class="routeList" style="--rail:${route.color}">${route.stops.map(stop=>`<span>${stop}</span>`).join('')}</div>`).join('');
+}
+$('#fleet').onchange = renderFleet;
+renderFleet();
+$('#preview').onclick = ()=>{
+ $('#scheme').value = $('#fleet').value;
+ setScheme();
+};
+$('#expandRules').onclick=()=>{
+ const items=[...document.querySelectorAll('#rules details')];
+ const expand=items.some(item=>!item.open);
+ for(const item of items)item.open=expand;
+ $('#expandRules').textContent=expand?'全部收起':'全部展开';
+};
+
+// 首页使用原始地物轮廓，建筑厚度仅用于表现层次。
+function drawCampus(){
+ const city = $('#city');
+ const width = city.clientWidth, height = city.clientHeight;
+ if(!width || !height) return;
+ const ratio = window.devicePixelRatio || 1;
+ city.width = width*ratio;
+ city.height = height*ratio;
+ const brush = city.getContext('2d');
+ brush.scale(ratio,ratio);
+ brush.lineCap = brush.lineJoin = 'round';
+ const project = ([x,y])=>[.86*x-.51*y,.33*x+.56*y];
+ const points = stops.map(stop=>project(stop.lines[0][0]));
+ const bounds = [0,1].map(i=>[Math.min(...points.map(p=>p[i])),Math.max(...points.map(p=>p[i]))]);
+ const [[left,right],[top,bottom]] = bounds;
+ const unit = Math.min(width*.78/(right-left),height*.78/(bottom-top));
+ function locate(point){
+  const [x,y] = project(point);
+  return [width*.55+(x-(left+right)/2)*unit,height*.51+(y-(top+bottom)/2)*unit];
+ }
+ function paint(feature,fill,color,weight=1,offset=0){
+  brush.beginPath();
+  for(const ring of feature.lines){
+   ring.forEach((point,index)=>{
+    const [x,y] = locate(point);
+    if(index) brush.lineTo(x,y-offset); else brush.moveTo(x,y-offset);
+   });
+  }
+  if(fill){brush.fillStyle=fill;brush.fill('evenodd')}
+  if(color){brush.lineWidth=weight;brush.strokeStyle=color;brush.stroke()}
+ }
+ for(const item of groups.green) paint(item,'#e4f1ed');
+ for(const item of groups.water) paint(item,'#c2e4fa');
+ for(const kind of roadKinds) for(const road of groups[kind]) paint(road,null,'#dae2eb',1.5);
+ for(const block of groups.building){
+  for(let z=0;z<5;z++) paint(block,'#c5d2e1',null,1,z);
+  paint(block,'white','#c2d0df',.7,5);
+ }
+ for(const route of schemes.current){
+  for(const id of route.directions.keys()) paint(drawEdges.get(id),null,route.color,route.index?3:6);
+ }
+ for(const stop of stops){
+  const [x,y] = project(stop.lines[0][0]);
+  if(!schemes.current.some(route=>route.stops.includes(stop.p.name))) continue;
+  brush.beginPath();brush.arc(width*.55+(x-(left+right)/2)*unit,height*.51+(y-(top+bottom)/2)*unit,4,0,Math.PI*2);
+  brush.fillStyle='white';brush.fill();brush.lineWidth=2;brush.strokeStyle='#214369';brush.stroke();
+ }
+}
+function drawNetworkLayers(){
+ const roads = [...drawEdges.values()];
+ const left = Math.min(...roads.map(r=>r.box[0]));
+ const top = Math.min(...roads.map(r=>r.box[1]));
+ const width = Math.max(...roads.map(r=>r.box[2])) - left;
+ const height = Math.max(...roads.map(r=>r.box[3])) - top;
+ const scale = 900/width;
+ for(const layer of document.querySelectorAll('.networkLayers canvas')){
+  const mode = layer.dataset.mode;
+  layer.width = 1000;
+  layer.height = Math.round(height*scale)+100;
+  const pen = layer.getContext('2d');
+  pen.translate(50,50);
+  pen.scale(scale,scale);
+  pen.translate(-left,-top);
+  pen.lineCap = pen.lineJoin = 'round';
+  const color = {walk:'#63738b',bike:'#008971',bus:'#116dc4'}[mode];
+  for(const kind of ['water','building']){
+   pen.fillStyle = kind==='water'?'#dceefb':'#e1e7ef';
+   for(const feature of groups[kind]){
+    pen.beginPath();
+    for(const [x,y] of feature.lines[0]) pen.lineTo(x,y);
+    pen.fill();
+   }
+  }
+  pen.strokeStyle = color;
+  pen.lineWidth = (mode==='bus'?8:3.6)/scale;
+  for(const road of roads){
+   if(mode==='bike' && !['shared','cycle'].includes(road.p.kind)) continue;
+   if(mode==='bus' && !shuttleEdges.has(road.p.edge_id)) continue;
+   pen.beginPath();
+   for(const [x,y] of road.lines[0]) pen.lineTo(x,y);
+   pen.stroke();
+  }
+  pen.fillStyle = 'white';
+  pen.lineWidth = 4/scale;
+  for(const marker of mode==='bus'?stops:mode==='walk'?groups.entrance:[]){
+   pen.beginPath();
+   pen.arc(...marker.lines[0][0],(mode==='bus'?10:6)/scale,0,Math.PI*2);
+   pen.fill();
+   pen.stroke();
+  }
+ }
+}
+drawNetworkLayers();
+$('#zoomRoads').onclick=function(){
+ const preview=$('#roadPreview');
+ const enlarged=preview.classList.toggle('zoomed');
+ this.setAttribute('aria-pressed',String(enlarged));
+ this.textContent=enlarged?'查看全图':'放大地图';
+ preview.scrollTo((preview.scrollWidth-preview.clientWidth)/2,(preview.scrollHeight-preview.clientHeight)/2);
+};
+function showPage(){
+ const pages = [...document.querySelectorAll('[data-page]')];
+ const page = pages.find(item=>'#'+item.id===location.hash) || pages[0];
+ for(const item of pages) item.hidden = item!==page;
+ for(const link of document.querySelectorAll('nav a')){
+  if(link.hash==='#'+page.id) link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
+ }
+ if(page.id==='simulation'){
+  resize();
+  draw(ctx,W,H);
+ }else stopPlayback();
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showPage);
+new ResizeObserver(drawCampus).observe($('#city'));
+showPage();
 </script></html>

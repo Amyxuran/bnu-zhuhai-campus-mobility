@@ -254,30 +254,42 @@ def draw(graph, output):
     else:
         plt.rcParams['font.family'] = ['Noto Sans CJK SC', 'DejaVu Sans']
     plt.rcParams['axes.unicode_minus'] = False
-    background = '#f6f8f5'
-    fig, ax = plt.subplots(figsize=(12, 7.8), facecolor=background)
-    fig.subplots_adjust(left=.055, right=.965, top=.89, bottom=.13)
-    road = {'shared': '#286992', 'cycle': '#a0ada9', 'access': '#637c70',
-            'walk_link': '#637c70', 'station_access': '#8a593d'}
-    xy = [(x, -y) for x, y in map(meters, zip(graph.vs['lon'], graph.vs['lat']))]
-    ax.set_facecolor(background)
-    plot_graph = graph.copy()
-    del plot_graph.vs['label']
-    ig.plot(plot_graph, target=ax, layout=xy, vertex_size=0, edge_curved=False,
-            edge_color=[road[k] for k in graph.es['kind']],
-            edge_width=[1.55 if k == 'shared' else .65 for k in graph.es['kind']])
+    background = 'white'
+    fig, ax = plt.subplots(figsize=(11, 10), facecolor=background)
+    fig.subplots_adjust(left=.02, right=.98, top=.99, bottom=.075)
+    fills = {'boundary': '#f8fafb', 'water': '#c9e8f8', 'sport': '#d5e9d8', 'building': '#dce2ea'}
+    features = json.loads(SOURCE.read_text())['features']
+    campus = unary_union([shape(f['geometry']) for f in features if f['properties']['kind'] == 'boundary'])
+    for kind, color in fills.items():
+        for feature in features:
+            if feature['properties']['kind'] != kind:
+                continue
+            clipped = shape(feature['geometry']).intersection(campus)
+            for polygon in getattr(clipped, 'geoms', [clipped]):
+                if polygon.is_empty or polygon.geom_type != 'Polygon':
+                    continue
+                ax.fill(*zip(*map(meters, polygon.exterior.coords)), facecolor=color, linewidth=.65,
+                        edgecolor='#b6c2ca' if kind == 'boundary' else 'white')
+    xy = list(map(meters, zip(graph.vs['lon'], graph.vs['lat'])))
+    road = {'shared': '#2869a1', 'cycle': '#a5b1c0', 'access': '#77889a'}
+    for edge in graph.es:
+        kind = edge['kind']
+        points = list(map(meters, edge['coordinates'])) if edge['coordinates'] else [xy[i] for i in edge.tuple]
+        ax.plot(*zip(*points), color=road.get(kind, road['access']),
+                lw=2.4 if kind == 'shared' else .85, solid_capstyle='round',
+                linestyle='-' if kind in ('shared', 'cycle') else '--',
+                zorder=3 if kind == 'shared' else 2)
     styles = {
-        'road': ('o', '#5f7671', 6, '路网节点'),
-        'unlinked_building': ('s', '#c4ccc5', 9, '其他建筑（未接入路网）'),
-        'dorm': ('o', '#0b846f', 21, '宿舍'),
-        'classroom': ('s', '#86539b', 28, '教学楼'),
-        'stop': ('D', '#da8634', 30, '摆渡车站'),
+        'road': ('o', '#8595a6', 5, '路网节点'),
+        'dorm': ('s', '#735690', 36, '宿舍楼'),
+        'classroom': ('s', '#295d93', 44, '教学楼'),
+        'stop': ('o', '#ffffff', 52, '摆渡车站'),
     }
     for kind, (marker, color, size, _) in styles.items():
         points = [xy[v.index] for v in graph.vs if v['kind'] == kind]
-        if points:
-            ax.scatter(*zip(*points), s=size, marker=marker, c=color, linewidths=.45,
-                       edgecolors=background, zorder=4)
+        ax.scatter(*zip(*points), s=size, marker=marker, c=color,
+                   linewidths=1.9 if kind == 'stop' else .65,
+                   edgecolors=road['shared'] if kind == 'stop' else background, zorder=4)
     labels = {'励耘楼': (7, 7), '图书馆': (8, -11), '弘文楼': (-9, -10), '元白楼': (-7, 10),
               '未来教育大楼': (7, 8), '励教楼': (8, 7), '理工楼': (-7, 8), '南曦园': (7, -9)}
     for name, offset in labels.items():
@@ -285,28 +297,29 @@ def draw(graph, output):
         if matches:
             vertex = min(matches, key=lambda v: v['kind'] != 'classroom')
             ax.annotate(name, xy[vertex.index], xytext=offset, textcoords='offset points',
-                        ha='left' if offset[0] > 0 else 'right', va='center', fontsize=9,
+                        ha='left' if offset[0] > 0 else 'right', va='center', fontsize=11,
                         color='#243d46', zorder=5,
                         path_effects=[patheffects.withStroke(linewidth=3, foreground=background)])
+    ax.margins(.025)
     ax.set_aspect('equal')
+    ax.invert_yaxis()
     ax.set_axis_off()
-    ax.annotate('北', xy=(.96, .94), xytext=(.96, .87), xycoords='axes fraction', ha='center',
+    ax.annotate('北', xy=(.08, .94), xytext=(.08, .87), xycoords='axes fraction', ha='center',
                 va='center', arrowprops={'arrowstyle': '-|>', 'color': '#243d46'}, color='#243d46')
     xmin, xmax = ax.get_xlim()
     ymin, ymax = ax.get_ylim()
-    x0, y0 = xmin + .06*(xmax-xmin), ymin + .055*(ymax-ymin)
+    x0, y0 = xmin + .81*(xmax-xmin), ymin + .055*(ymax-ymin)
     ax.plot([x0, x0+200], [y0, y0], color='#243d46', lw=1.6)
     ax.annotate('200 米', (x0+100, y0), xytext=(0, 6), textcoords='offset points', ha='center', fontsize=9)
-    fig.text(.055, .955, '北师大珠海校区 · 校园路网', fontsize=24, weight='bold', color='#173643')
-    fig.text(.055, .913, f'{graph.vcount()} 个节点 / {graph.ecount()} 条连边  ·  按校园实际方位布局',
-             fontsize=11, color='#526661')
+    fig.text(.05, .08, '© OpenStreetMap contributors', fontsize=9, color='#627287')
     handles = [Line2D([], [], color=road[k], linewidth=w, label=label) for k, w, label in
-               [('shared', 2, '摆渡车与自行车共用'), ('cycle', 1.2, '自行车及步行道路'),
+               [('shared', 2, '基础摆渡车道'), ('cycle', 1.2, '自行车及步行道路'),
                 ('access', 1.2, '步行接入及通道')]]
-    handles += [Line2D([], [], color=color, marker=marker, linestyle='none', markersize=5.5, label=label)
-                for marker, color, _, label in styles.values()]
-    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.5, .035), ncol=4,
-               frameon=False, fontsize=9.5, columnspacing=1.6)
+    handles += [Line2D([], [], color=road['shared'] if kind == 'stop' else color,
+                       markerfacecolor=color, marker=marker, linestyle='none', markersize=5.5, label=label)
+                for kind, (marker, color, _, label) in styles.items()]
+    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.5, .012), ncol=7,
+               frameon=False, fontsize=9.5, columnspacing=1.1)
     fig.savefig(output, dpi=175, facecolor=background)
     plt.close(fig)
 

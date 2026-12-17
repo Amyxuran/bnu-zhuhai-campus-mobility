@@ -45,8 +45,8 @@
   "shuttle_service": {
     "baseline_version": "2026-12-12",
     "status": "冻结",
-    "fleet_vehicles": 7,
-    "fleet_source": "用户提供，7 辆可连续投入运行",
+    "fleet_vehicles": 15,
+    "fleet_source": "用户提供，15 辆可连续投入运行，初始一号线 10 辆、二号线 5 辆",
     "notice_date": "2025-09-16",
     "open": "07:00",
     "close": "22:30",

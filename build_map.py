@@ -1,4 +1,5 @@
 """重建校区 GeoJSON 和离线地图。运行方法见 README.md。"""
+import base64
 import gzip
 import json
 import math
@@ -205,14 +206,19 @@ if __name__ == "__main__":
     content = json.dumps(model, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     (ROOT / "校园路网.geojson").write_text(content, encoding="utf-8")
     day = simulate_day(model, routes)
-    report = dict(baseline_version="2026-12-13", fleet=7, speed_kmh=20,
+    report = dict(baseline_version="2026-12-17", fleet=sum(row["vehicles"] for row in day["current"]["service"]), speed_kmh=20,
                   dwell_seconds=day["dwell_seconds"], morning=day["current"]["morning"],
                   current_basis="理工楼同向通过或发车的全天及07:00–08:00平均间隔，含满载通过。",
                   planned_basis="A线理工楼、B线海华二栋同向通过间隔，按实际上下客动态停站。",
                   current=day["current"]["service"], planned=day["planned"]["service"])
-    (ROOT / "data/七车发车间隔估算.json").write_text(
+    (ROOT / "data/十五车发车间隔估算.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     simulation = json.dumps(day, ensure_ascii=False, separators=(",", ":"))
     template = (ROOT / "map.template.html").read_text(encoding="utf-8")
+    study = (ROOT / "experiments/同课表策略对照.json").read_text(encoding="utf-8")
+    search = (ROOT / "experiments/需求加权搜索.json").read_text(encoding="utf-8")
+    template = template.replace("__STUDY__", study).replace("__SEARCH__", search)
+    preview = (ROOT / "figures/全校摆渡车通行路网预览.png").read_bytes()
+    template = template.replace("__EXTENSION__", base64.b64encode(preview).decode("ascii"))
     (ROOT / "校园摆渡车地图.html").write_text(template.replace("__SIMULATION__", simulation).replace("__MODEL__", content.replace("<", r"\u003c")).replace("__PATHS__",json.dumps(routes,ensure_ascii=False,separators=(",",":"))), encoding="utf-8")
     print(Counter(f["properties"]["kind"] for f in model["features"]))

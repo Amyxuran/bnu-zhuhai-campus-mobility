@@ -2,14 +2,15 @@
 import heapq
 import math
 import random
-from collections import defaultdict
+from collections import defaultdict, deque
 from itertools import count
+from statistics import NormalDist
 
 from shapely.geometry import LineString, Polygon, Point
 from shapely.ops import unary_union
-from routing import meters
+from routing import meters, shortest, path as road_path
 
-STUDENTS, BIKES, CAPACITY = 16000, 1000, 22
+STUDENTS, BIKES, CAPACITY = 16000, 1500, 22
 WALK, BIKE, BUS = 5, 15, 20
 STOP_SECONDS, ALIGHT_SECONDS, BOARD_SECONDS = 5, 2, 3
 
@@ -25,16 +26,22 @@ def minute(stamp):
     return 60*h+m
 
 
-def day_plans(periods, homes, schools, owners, travel):
-    rng = random.Random(42)
+def day_plans(periods, homes, schools, focus, seed=42):
+    # 离宿记录保存上课时刻和提前余量，各方案分别计算路程和出发时间。
+    rng = random.Random(seed)
     residents = [rng.choice(homes) for _ in range(STUDENTS)]
     actions = []
-    early = []
+    habits = random.Random(f'departure-{seed}')
+    margins = [habits.lognormvariate(math.log(5), .45) for _ in residents]
+    noise = NormalDist(0, 1.5)
+    lower, upper = noise.cdf(-3), noise.cdf(3)
+    normal = NormalDist()
 
-    def choose_room(previous=None):
-        if previous is None:
-            return rng.choice(schools)
-        return rng.choice([school for school in schools if school != previous])
+    other = [school for school in schools if school not in focus]
+
+    def choose_room():
+        group = focus if rng.random() < .5 else other
+        return rng.choice(group)
 
     blocks = [(minute(first['start']), minute(last['end']))
               for first, last in zip(periods[::2], periods[1::2])]
@@ -46,30 +53,19 @@ def day_plans(periods, homes, schools, owners, travel):
                 continue
             if room is None:
                 room = choose_room()
-                walk, ride = travel[home, room]
-                expected = (ride if person in owners else walk) + 1
-                reserve = rng.triangular(-5, 15, 5)
-                if i == 0:
-                    early.append((expected + reserve, person, room, rng.random()))
-                else:
-                    lead = max(6, min(40, expected + reserve))
-                    actions.append((start - lead, person, room, rng.random()))
-            elif rng.random() < .10:
-                room = choose_room(room)
-                actions.append((start - rng.uniform(5, 10), person, room, rng.random()))
+                jitter = noise.inv_cdf(rng.uniform(lower, upper))
+                actions.append((start, person, room, rng.random(), margins[person] + jitter))
+            elif i == 4:
+                # 晚课独立选楼，跨晚饭连课时直接衔接。
+                evening_room = choose_room()
+                if evening_room != room:
+                    room = evening_room
+                    actions.append((blocks[i - 1][1], person, room, rng.random(), None))
             # 第四小节结束后，即使下午有课也先返宿。
             if i == 1 or i + 1 == len(blocks) or not attendance[i + 1]:
-                actions.append((end + rng.uniform(0, 16), person, home, rng.random()))
+                delay = 2 * math.exp(.6 * normal.inv_cdf(max(1e-15, rng.random())))
+                actions.append((end + min(16, delay), person, home, rng.random(), None))
                 room = None
-    # 用三角分布的等概率分位点分配早八出发时间，远途倾向早出发。
-    for rank, (_, person, room, pref) in enumerate(sorted(early)):
-        quantile = (rank + .5) / len(early)
-        tail = math.sqrt(1800 * min(quantile, 1 - quantile))
-        lead = tail if quantile < .5 else 60 - tail
-        actions.append((blocks[0][0] - lead, person, room, pref))
-    if early:
-        departures = [t for t, *_ in actions if t < 480]
-        assert min(departures) >= 420 and abs(sum(departures) / len(departures) - 450) < 1e-6
     return residents, sorted(actions)
 
 
@@ -155,9 +151,9 @@ def spatial_grid(features, buildings):
                 indoor_cells=indoor_cells), cells
 
 
-def dorm_stock(dorms):
-    base, extra = divmod(BIKES, len(dorms))
-    bonus = set(random.Random(44).sample(dorms, extra))
+def dorm_stock(dorms, total=BIKES, seed=44):
+    base, extra = divmod(total, len(dorms))
+    bonus = set(random.Random(seed).sample(dorms, extra))
     return [base + (dorm in bonus) for dorm in dorms]
 
 
@@ -171,9 +167,13 @@ def transit_minutes(legs, durations, fleet):
     return total
 
 
-def choose_mode(draw, walk, bike, shuttle):
-    # 广义分钟仅用于选择，实际到达时刻由路段和车辆事件决定。
-    weights = [math.exp(-cost / 2.5) for cost in (1.3 * walk, bike + 3, shuttle)]
+def choose_mode(draw, walk, bike, shuttle, budget, access_walk=0):
+    def walking_cost(t):
+        return t + .3 * max(0, t - 5) + .3 * max(0, t - 15)
+
+    costs = (walking_cost(walk), bike, shuttle + walking_cost(access_walk) - access_walk)
+    weights = [math.exp(-(cost + 2 * max(0, time - budget)) / 2.5)
+               for cost, time in zip(costs, (walk, bike, shuttle))]
     target = draw * sum(weights)
     if target < weights[0]:
         return 'walk'
@@ -182,16 +182,85 @@ def choose_mode(draw, walk, bike, shuttle):
     return 'bus'
 
 
-def simulate_day(model, routes):
+def parking_at_nodes(roads, buildings, lookup):
+    graph = defaultdict(list)
+    for edge, road in roads.items():
+        a, b = road['from_node'], road['to_node']
+        graph[a].append((b, road['length_m'], edge))
+        graph[b].append((a, road['length_m'], -edge))
+    parking = defaultdict(list)
+    for place in buildings:
+        first = next(q['walk_edges'][0] for (a, b), q in lookup.items()
+                     if a == place and q.get('walk_edges'))
+        gate = roads[abs(first)]['from_node' if first > 0 else 'to_node']
+        distances, tree = shortest(graph, gate)
+        for node, distance in distances.items():
+            if distance <= 20:
+                parking[node].append((place, [-e for e in reversed(road_path(tree, node))]))
+    return parking
+
+
+def station_variant(model, changes):
+    """沿现行线路增移站点，值为路口节点编号，None 表示撤站。"""
+    roads = {p['edge_id']: p for p in (f['properties'] for f in model['features']) if 'edge_id' in p}
+    graph = defaultdict(list)
+    for edge, road in roads.items():
+        a, b = road['from_node'], road['to_node']
+        graph[a].append((b, road['length_m'], edge))
+        graph[b].append((a, road['length_m'], -edge))
+    def start(edge):
+        return roads[abs(edge)]['from_node' if edge > 0 else 'to_node']
+
+    source = model['current_service']['lines']
+    nodes = {name: start(leg[0]) for line in source for name, leg in zip(line['stops'], line['segments'])}
+    for name, node in changes.items():
+        if node is None:
+            del nodes[name]
+        else:
+            nodes[name] = node
+    at = {node: name for name, node in nodes.items()}
+    if len(at) != len(nodes):
+        raise ValueError('站点位置重复')
+    lines = []
+    for line in source:
+        edges = [edge for leg in line['segments'] for edge in leg]
+        visits = [(i, at[start(e)]) for i, e in enumerate(edges) if start(e) in at]
+        if len(set(name for _, name in visits)) < 2:
+            raise ValueError('每条线路至少需要两个站点')
+        indices, names = zip(*visits)
+        legs = [edges[i:j] for i,j in zip(indices, indices[1:])]
+        legs.append(edges[indices[-1]:] + edges[:indices[0]])
+        lines.append(dict(line, stops=[*names, names[0]], segments=legs))
+    if set(nodes) != {name for line in lines for name in line['stops']}:
+        raise ValueError('站点必须位于线路节点上')
+    access, paths = {}, {}
+    for name, node in nodes.items():
+        dist, tree = shortest(graph, node)
+        for feature in model['features']:
+            gate = feature['properties']
+            if gate['kind'] != 'entrance':
+                continue
+            dest = gate['road_node'] if gate['access_m'] == 0 else gate['poi_id']
+            if dest not in dist:
+                continue
+            place = gate['building_id']
+            edges = road_path(tree, dest)
+            paths['站/'+name, place] = dict(destination_id=place, walk_edges=edges)
+            if place not in access or (dist[dest], name) < (access[place]['metres'], access[place]['stop']):
+                access[place] = dict(stop=name, metres=dist[dest], edges=[-e for e in reversed(edges)])
+    return lines, access, paths
+
+
+def prepare_day(model, routes, seed=42):
     props = [f["properties"] for f in model["features"]]
     roads = {p["edge_id"]:p for p in props if "edge_id" in p}
     by_kind = {k:sorted(p["poi_id"] for p in props if p["kind"]==k)
                for k in ("dorm","classroom")}
     buildings = by_kind["dorm"] + by_kind["classroom"]
-    initial = dorm_stock(by_kind['dorm']) + [0] * len(by_kind['classroom'])
+    initial = dorm_stock(by_kind['dorm'], seed=seed+2) + [0] * len(by_kind['classroom'])
     baseline = model["baseline"]
     starts = [minute(p['start']) for p in baseline['academic_schedule']['periods'][::2]]
-    owners = set(random.Random(43).sample(range(STUDENTS), round(STUDENTS*.30)))
+    owners = set(random.Random(seed+1).sample(range(STUDENTS), round(STUDENTS*.30)))
     service = baseline["shuttle_service"]
     start, end = minute(service["open"]), minute(service["close"])
     stop_nodes = {p["road_node"] for p in props if p["kind"]=="stop"}
@@ -206,23 +275,45 @@ def simulate_day(model, routes):
 
     travel = {(a, b): (minutes(q['walk_edges']), minutes(q['bike_edges'], True))
               for (a, b), q in lookup.items() if a in buildings and b in buildings}
-    nearby = {a: [b for b in buildings if b != a and travel[a, b][0] <= 200 * .06 / WALK]
-              for a in buildings}
+    parking = parking_at_nodes(roads, buildings, lookup)
+    focus_names = {"丽泽楼A栋", "丽泽楼B栋", "丽泽楼C栋", "励耘楼"}
+    focus = sorted(p["poi_id"] for p in props if p["kind"] == "classroom" and p["name"] in focus_names)
+    if len(focus) != len(focus_names):
+        raise ValueError("请核对丽泽楼和励耘楼的教学楼点位")
     residents, actions = day_plans(baseline['academic_schedule']['periods'], by_kind['dorm'],
-                                  by_kind['classroom'], owners, travel)
+                                  by_kind['classroom'], focus, seed)
     grid, cells = spatial_grid(model["features"], buildings)
+    context = dict(roads=roads, lookup=lookup, residents=residents, actions=actions,
+                   buildings=buildings, initial=initial, opening=start, closing=end,
+                   cells=cells, owners=owners, starts=starts, travel=travel,
+                   parking=parking, minutes=minutes)
+    return grid, stop_nodes, context
+
+
+def simulate_day(model, routes, station_changes=None):
+    grid, stop_nodes, context = prepare_day(model, routes)
+    buildings, owners = context['buildings'], context['owners']
     result = dict(grid=grid, buildings=buildings, students=STUDENTS, bikes=BIKES, private_bikes=len(owners), capacity=CAPACITY)
-    for scheme, lines, vehicles in [("current", model["current_service"]["lines"], (5,2)),
-                                    ("planned", model["planned_lines"], (1,6))]:
-        segments = [line_segments(l, roads, stop_nodes) for l in lines]
-        access = model["current_service"]["access"] if scheme=="current" else None
-        result[scheme] = simulate(lines, segments, vehicles, roads, lookup, access, residents,
-                                  actions, buildings, initial, start, end, cells, owners, starts, travel, nearby, minutes)
+    current = model['current_service']
+    scenarios = [('current', current['lines'], (10,5), current['access']),
+                 ('informed', current['lines'], (10,5), current['access']),
+                 ('planned', model['planned_lines'], (2,13), None)]
+    if station_changes:
+        lines, access, extra_paths = station_variant(model, station_changes)
+        scenarios.append(('stations', lines, (10,5), access))
+    for scheme, lines, vehicles, access in scenarios:
+        segments = [line_segments(l, context['roads'], stop_nodes) for l in lines]
+        if scheme == "stations":
+            context['lookup'] = {**context['lookup'], **extra_paths}
+        result[scheme] = simulate(lines, segments, vehicles, access=access,
+                                  informed=scheme == 'informed', **context)
     result['dwell_seconds'] = dict(base=STOP_SECONDS, alight=ALIGHT_SECONDS, board=BOARD_SECONDS)
     return result
 
 
-def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, buildings, initial, opening, closing, cells, owners, starts, travel, nearby, minutes):
+def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, buildings, initial, opening, closing, cells, owners, starts, travel, parking, minutes, informed=False):
+    if sum(fleet) != 15 or len(fleet) != len(lines) or min(fleet) < 1:
+        raise ValueError('各线路须分配正数辆车，合计 15 辆')
     lengths = [[sum(roads[abs(e)]["length_m"] for e in leg) for leg in route] for route in segments]
     choices = itineraries(lines, lengths)
     departures = [[] for _ in fleet]
@@ -232,11 +323,36 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
     events, serial = [], count()
     def schedule(t, priority, kind, data):
         heapq.heappush(events, (t, priority, next(serial), kind, data))
-    for t, person, dest, pref in actions:
-        due = None if dest == residents[person] else next(start for start in starts if start > t)
+    rides = {pair: transit_minutes(legs, durations, fleet) for pair, legs in choices.items()}
+    morning_departures = []
+    for t, person, dest, pref, buffer in actions:
+        home = residents[person]
+        due = None if dest == home else next(start for start in starts if start >= t)
+        if buffer is not None:
+            walk, cycling = travel[home, dest]
+            expected = cycling
+            if person not in owners:
+                if access is None:
+                    path = lookup[home, dest]
+                    pair = path['board'], path['alight']
+                    connection = minutes(path['walk_in_edges']) + minutes(path['walk_out_edges'])
+                else:
+                    left, right = access[home], access[dest]
+                    pair = left['stop'], right['stop']
+                    connection = (left['metres'] + right['metres']) * .06 / WALK
+                expected = min(walk, connection + rides.get(pair, math.inf))
+            # 平滑过渡到提前 10 分钟的下限，避免硬截断形成同秒出发峰值。
+            raw = min(60, expected + 1 + buffer)
+            lead = 10 + 2.5 * math.log1p(math.exp((raw - 10) / 2.5))
+            t = due - min(60, lead)
+            if due == starts[0]:
+                morning_departures.append(t)
         schedule(t, 2, "trip", (person, dest, pref, due))
     active = {}
-    behavior = dict(remote_pickups=0, missed_pickups=0, left_queue=0)
+    behavior = dict(encounters=0, missed_pickups=0, left_queue=0, denied=0)
+    times, waits, delays, distances = [], [], [], []
+    home_times = defaultdict(list)
+    next_stop = {}
     late_students = set()
     by_mode = {mode: dict(trips=0, late=0) for mode in ('walk','shared','private','bus')}
     daily = dict(trips=0, late=0, by_mode=by_mode, within_five=0, over_twenty=0,
@@ -251,6 +367,7 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
             while t < opening:
                 t += durations[line][visit % len(segments[line])]
                 visit += 1
+            next_stop[line, vehicle] = (t, visit)
             schedule(t, 3, "arrival", (line, vehicle, visit))
 
     heat = [defaultdict(lambda:[0]*4) for _ in range(1441)]
@@ -277,8 +394,6 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
     stock = initial.copy()
     private_location = {person:residents[person] for person in owners}
     headways = [(sum(row) + .25 * len(row)) / size for row, size in zip(durations, fleet)]
-    estimates = {pair: transit_minutes(legs, durations, fleet)
-                 for pair, legs in choices.items()}
     morning_modes = {band: dict(walk=0, shared=0, bus=0, private=0)
                      for band in ('0-500', '500-1000', '1000+')}
 
@@ -297,6 +412,7 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
     location = residents.copy()
     waiting = defaultdict(list)
     onboard = defaultdict(list)
+    recent_spaces = defaultdict(lambda: deque(maxlen=3))
     terminal_edge = {}
     for q in lookup.values():
         if q["destination_id"] in index and q.get("walk_edges"):
@@ -304,6 +420,50 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
     def finish(t, person, dest):
         occupy(t, t+1, -terminal_edge[dest], 3)
         schedule(t+1, 0, "arrive", (person, dest))
+    def walk_to(t, person, dest, edges):
+        for i, edge in enumerate(edges):
+            t = move(t, [edge], WALK, 0)
+            if person in active:
+                active[person]['metres'] += roads[abs(edge)]['length_m']
+            node = roads[abs(edge)]['to_node' if edge > 0 else 'from_node']
+            if i + 1 < len(edges) and node in parking:
+                schedule(t, 2, 'encounter', (person, dest, edges[i+1:], node))
+                return
+        finish(t, person, dest)
+
+    def forecast(ready, legs, local=None, boarding=False):
+        line, stop, _ = legs[0]
+        row = durations[line]
+        interval = headways[line]
+        predictions = []
+        for vehicle in range(fleet[line]):
+            eta, visit = next_stop[line, vehicle]
+            for j in range((stop - visit) % len(row)):
+                eta += row[(visit+j) % len(row)] + .25
+            if boarding and eta == ready:
+                eta += interval * fleet[line]
+            while eta < ready:
+                eta += interval * fleet[line]
+            predictions.append((eta, vehicle))
+        eta, vehicle = min(predictions)
+        if eta >= closing:
+            return math.inf
+        wait = eta - ready
+        if local is not None or informed:
+            ahead = local if local is not None else len(waiting[line, stop])
+            if local is None and informed == 'full':
+                ahead = 0
+            history = recent_spaces[line, stop]
+            # 用一个空车样本平滑近期余座，避免连续满载导致估计为零。
+            typical = (CAPACITY + sum(history)) / (1 + len(history))
+            first = typical
+            if informed and informed != 'queue':
+                free = CAPACITY - len(onboard[line, vehicle])
+                first = (typical if free else 0) if informed == 'full' else free
+            if ahead + 1 > first:
+                wait += math.ceil((ahead + 1 - first) / typical) * interval
+        return wait + transit_minutes(legs, durations, fleet) - interval / 2
+
     def enqueue(t, person, dest, out, legs):
         line, stop, _ = legs[0]
         if t >= closing:
@@ -313,7 +473,9 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
         schedule(t, 2, 'join', (t, person, dest, out, legs))
 
     def ride(t, person, origin, dest, owner):
-        returned = move(t, lookup[origin, dest]['bike_edges'], BIKE, 1)
+        if not owner:
+            occupy(t, t+1.5, lookup[origin,dest]['bike_edges'][0], 3)
+        returned = move(t if owner else t+1.5, lookup[origin, dest]['bike_edges'], BIKE, 1)
         if owner:
             private_location[person] = None
             private_changes[math.ceil(t)] += 1
@@ -322,6 +484,9 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
             bike_intervals[math.ceil(t)] += 1
             bike_intervals[math.ceil(returned)] -= 1
         schedule(returned, 0, 'park', (person if owner else None, dest))
+        if person in active:
+            active[person]['metres'] += sum(roads[abs(e)]['length_m'] for e in lookup[origin,dest]['bike_edges']
+                                            if roads[abs(e)]['kind'] in ('access','walk_link'))
         finish(returned, person, dest)
 
     def record_wait(ready, t, person, edge):
@@ -340,8 +505,7 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
         ahead = sum(other < ticket for other in queue)
         station = '站/' + lines[line]['stops'][stop]
         path = lookup[station, dest]['walk_edges']
-        remaining = transit_minutes(legs, durations, fleet) + minutes(out)
-        remaining += (3 * ahead / CAPACITY + .5 * missed) * headways[line]
+        remaining = forecast(t, legs, ahead, missed) + minutes(out)
         walk = minutes(path)
         urgent = person in active and t + remaining + 1 > active[person]['due']
         threshold = walk if urgent else walk * 1.15 + 2
@@ -352,7 +516,7 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
             behavior['left_queue'] += 1
             if person in active and not active[person]['boarded']:
                 active[person]['mode'] = 'walk'
-            finish(move(t, path, WALK, 0), person, dest)
+            walk_to(t, person, dest, path)
         elif not missed and t + 5 < closing:
             schedule(t + 5, 2, 'review', ticket)
 
@@ -366,16 +530,33 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
             review(t, data)
         elif kind == 'review':
             review(t, data)
+        elif kind == 'encounter':
+            person, dest, edges, node = data
+            best = minutes(edges)
+            pickup = None
+            for place, approach in parking[node]:
+                if place == dest or not stock[index[place]]:
+                    continue
+                cost = minutes(approach) + 1.5 + travel[place, dest][1]
+                if cost < best:
+                    best, pickup, access_path = cost, place, approach
+            if pickup is None:
+                walk_to(t, person, dest, edges)
+            else:
+                ready = move(t, access_path, WALK, 0)
+                if person in active:
+                    active[person]['metres'] += minutes(access_path) * WALK / .06
+                schedule(ready, 2, 'pickup', (person, pickup, dest))
         elif kind == 'pickup':
             person, pickup, dest = data
             if stock[index[pickup]]:
-                behavior['remote_pickups'] += 1
+                behavior['encounters'] += 1
+                if person in active and not active[person]['boarded']:
+                    active[person]['mode'] = 'shared'
                 ride(t, person, pickup, dest, False)
             else:
                 behavior['missed_pickups'] += 1
-                if person in active:
-                    active[person]['mode'] = 'walk'
-                finish(move(t, lookup[pickup, dest]['walk_edges'], WALK, 0), person, dest)
+                walk_to(t, person, dest, lookup[pickup, dest]['walk_edges'])
         elif kind == 'close':
             for (line, i), queue in waiting.items():
                 station = '站/' + lines[line]['stops'][i]
@@ -401,6 +582,12 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
                 if trip['band']:
                     morning_modes[trip['band']][mode] += 1
                 delay = t - trip['due']
+                times.append(t - trip['start'])
+                home_times[residents[person]].append(times[-1])
+                distances.append(trip['metres'])
+                if trip['queued']:
+                    waits.append(trip['wait'])
+                delays.append(max(0, delay))
                 daily['trips'] += 1
                 by_mode[mode]['trips'] += 1
                 if delay > 0:
@@ -441,39 +628,28 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
                     a,b = left["stop"],right["stop"]
                     approach,out = left["edges"],[-e for e in right["edges"][::-1]]
                 bike = math.inf
-                pickup = origin
                 if stock[index[origin]]:
-                    bike = travel[origin, dest][1]
-                else:
-                    for place in nearby[origin]:
-                        if place == dest or not stock[index[place]]:
-                            continue
-                        cost = travel[origin, place][0] + travel[place, dest][1]
-                        if cost < bike:
-                            bike, pickup = cost, place
+                    bike = travel[origin, dest][1] + 1.5
                 shuttle = math.inf
                 approach_time = minutes(approach)
-                if (a, b) in estimates and opening <= t + approach_time < closing:
-                    shuttle = approach_time + estimates[a, b] + minutes(out)
-                    line, stop, _ = choices[a, b][0]
-                    visible = len(waiting[line, stop])
-                    shuttle += 3 * visible * headways[line] / CAPACITY
-                mode = choose_mode(pref, walk, bike, shuttle)
+                if (a, b) in choices and opening <= t + approach_time < closing:
+                    shuttle = approach_time + forecast(t + approach_time, choices[a,b]) + minutes(out)
+                budget = due - t - 1 if due is not None else math.inf
+                mode = choose_mode(pref, walk, bike, shuttle, budget, approach_time + minutes(out))
             if due is not None:
-                active[person] = dict(due=due, mode=mode, wait=0, boarded=False, band=None, transfer=origin != residents[person],
+                active[person] = dict(due=due, start=t, queued=mode=="bus", metres=0, mode=mode, wait=0, boarded=False, band=None, transfer=origin != residents[person],
                                       no_stock=stock[index[origin]] == 0)
             if t < 480:
                 distance = walk * WALK / .06
                 band = '0-500' if distance <= 500 else '500-1000' if distance <= 1000 else '1000+'
                 active[person]['band'] = band
-            if mode == 'shared' and pickup != origin:
-                ready = move(t, lookup[origin, pickup]['walk_edges'], WALK, 0)
-                schedule(ready, 2, 'pickup', (person, pickup, dest))
-            elif mode in ('private', 'shared'):
+            if mode in ('private', 'shared'):
                 ride(t, person, origin, dest, owner)
             elif mode == 'walk':
-                finish(move(t, q['walk_edges'], WALK, 0), person, dest)
+                walk_to(t, person, dest, q['walk_edges'])
             else:
+                if person in active:
+                    active[person]["metres"] += minutes(approach) * WALK / .06
                 enqueue(move(t, approach, WALK, 0), person, dest, out, choices[a,b])
         elif kind == "arrival":
             line, vehicle, visit = data
@@ -482,6 +658,7 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
             riders = onboard[line, vehicle]
             off = [r for r in riders if r[0] == visit]
             riders[:] = [r for r in riders if r[0] > visit]
+            recent_spaces[line, i].append(CAPACITY - len(riders))
             queue = waiting[line, i]
             on = 0
             while t < closing and queue and queue[0][0] <= t and len(riders) < CAPACITY:
@@ -493,6 +670,7 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
                 on += 1
             if len(riders) == CAPACITY:
                 for ticket in sorted(queue):
+                    behavior["denied"] += 1
                     review(t, ticket, missed=True)
             seconds = dwell_seconds(len(off), on)
             depart = t + seconds / 60
@@ -514,6 +692,8 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
                 if transfer:
                     enqueue(alight, person, dest, out, transfer)
                 else:
+                    if person in active:
+                        active[person]["metres"] += minutes(out) * WALK / .06
                     finish(move(alight, out, WALK, 0), person, dest)
             assert len(riders) <= CAPACITY
             if riders:
@@ -522,6 +702,7 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
             else:
                 arrival = depart + durations[line][i]
             if arrival < closing or riders:
+                next_stop[line, vehicle] = (arrival, visit + 1)
                 schedule(arrival, 3, "arrival", (line, vehicle, visit + 1))
     assert not any(pending.values())
     assert location == residents
@@ -539,31 +720,41 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
         travelling_bikes += bike_intervals[m]
         for i,delta in changes.items():
             inventory[i] += delta
-        assert min(inventory)>=0 and sum(inventory)+travelling_bikes==BIKES
+        assert min(inventory)>=0 and sum(inventory)+travelling_bikes==sum(initial)
         snapshots.append(inventory.copy())
         for i, delta in indoor_changes[m].items():
             indoor[i] += delta
         assert min(indoor)>=0 and sum(indoor)+sum(positions[m].values())==STUDENTS
         indoor_snapshots.append(indoor.copy())
         assert sum(positions[m].values()) == sum(sum(v) for v in heat[m].values()) <= STUDENTS
-    assert sum(inventory)==BIKES and travelling_private==0
+    assert sum(inventory)==sum(initial) and travelling_private==0
     service = []
     for k, size in enumerate(fleet):
         row = dict(name=lines[k]['name'], vehicles=size, cycle_km=sum(lengths[k])/1000)
-        times = sorted(departures[k])
-        peak = [t for t in times if 420 <= t < 480]
+        passes = sorted(departures[k])
+        peak = [t for t in passes if 420 <= t < 480]
         assert counts[k]['boarded'] == counts[k]['alighted']
-        row.update(counts[k], headway_min=(times[-1]-times[0])/(len(times)-1),
+        row.update(counts[k], headway_min=(passes[-1]-passes[0])/(len(passes)-1),
                    peak_headway_min=(peak[-1]-peak[0])/(len(peak)-1))
         service.append(row)
     from itertools import accumulate
     waiting_counts = list(accumulate(queue_delta))
     set_homes = set(residents)
-    morning = dict(modes_by_walk_m=morning_modes, trips=sum(t < 480 for t, *_ in actions),
+    morning = dict(modes_by_walk_m=morning_modes, trips=len(morning_departures),
+                   mean_departure=sum(morning_departures) / max(1, len(morning_departures)),
                    on_time=sum(indoor_snapshots[480][i] for i,b in enumerate(buildings) if b not in set_homes),
                    peak_waiting=max(waiting_counts[420:481]), waiting_at_8=waiting_counts[480])
+    def mean(values):
+        return sum(values) / max(1, len(values))
+
+    home_means = [mean(values) for values in home_times.values()]
+    assert len(times) == daily['trips'] and 0 < mean(times) < 60
+    daily.update(mean_time=mean(times), p95=sorted(times)[math.ceil(.95*len(times))-1],
+                 mean_wait=mean(waits), queued=len(waits), walk_m=mean(distances),
+                 late_minutes=sum(delays), home_gap=max(home_means)-min(home_means),
+                 peak_queue=max(waiting_counts), peak_outdoor=max(map(lambda row: sum(row.values()), positions)))
     daily['students'] = len(late_students)
-    assert not active and daily['trips'] == sum(d != residents[u] for _, u, d, _ in actions)
+    assert not active and daily['trips'] == sum(d != residents[u] for _, u, d, _, _ in actions)
     assert daily['late_by_start'][480] == morning['trips'] - morning['on_time']
     return dict(service=service, behavior=behavior, morning=morning, daily=daily, indoor=indoor_snapshots, stock=snapshots, private_in_transit=private_in_transit, positions=[[v for pair in row.items() for v in pair] for row in positions],
                 heat=[[[e,*v] for e,v in sorted(row.items())] for row in heat])

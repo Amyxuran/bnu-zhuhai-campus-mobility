@@ -1,0 +1,95 @@
+{
+  "baseline_version": "2026-12-17",
+  "fleet": 15,
+  "speed_kmh": 20,
+  "dwell_seconds": {
+    "base": 5,
+    "alight": 2,
+    "board": 3
+  },
+  "morning": {
+    "modes_by_walk_m": {
+      "0-500": {
+        "walk": 132,
+        "shared": 24,
+        "bus": 2,
+        "private": 62
+      },
+      "500-1000": {
+        "walk": 383,
+        "shared": 338,
+        "bus": 89,
+        "private": 389
+      },
+      "1000+": {
+        "walk": 264,
+        "shared": 1206,
+        "bus": 349,
+        "private": 776
+      }
+    },
+    "trips": 4014,
+    "mean_departure": 462.504482449547,
+    "on_time": 3723,
+    "peak_waiting": 215,
+    "waiting_at_8": 30
+  },
+  "current_basis": "理工楼同向通过或发车的全天及07:00–08:00平均间隔，含满载通过。",
+  "planned_basis": "A线理工楼、B线海华二栋同向通过间隔，按实际上下客动态停站。",
+  "current": [
+    {
+      "name": "一号线 · 橙线",
+      "vehicles": 10,
+      "cycle_km": 5.3483019999999994,
+      "stops": 1224,
+      "full_skips": 454,
+      "empty_skips": 8232,
+      "seconds": 28055,
+      "boarded": 4387,
+      "alighted": 4387,
+      "headway_min": 1.676954368115937,
+      "peak_headway_min": 1.7010592274509924
+    },
+    {
+      "name": "二号线 · 蓝线",
+      "vehicles": 5,
+      "cycle_km": 3.524406,
+      "stops": 320,
+      "full_skips": 34,
+      "empty_skips": 5240,
+      "seconds": 6135,
+      "boarded": 907,
+      "alighted": 907,
+      "headway_min": 2.1621970347286887,
+      "peak_headway_min": 2.1269892790123417
+    }
+  ],
+  "planned": [
+    {
+      "name": "励耘短环线",
+      "vehicles": 2,
+      "cycle_km": 4.220402,
+      "stops": 312,
+      "full_skips": 115,
+      "empty_skips": 1758,
+      "seconds": 7850,
+      "boarded": 1258,
+      "alighted": 1258,
+      "headway_min": 6.817735352941179,
+      "peak_headway_min": 6.645417814814822
+    },
+    {
+      "name": "全站环线",
+      "vehicles": 13,
+      "cycle_km": 5.578244,
+      "stops": 930,
+      "full_skips": 598,
+      "empty_skips": 12464,
+      "seconds": 22765,
+      "boarded": 3623,
+      "alighted": 3623,
+      "headway_min": 1.33008956377148,
+      "peak_headway_min": 1.2872870769230829
+    }
+  ]
+}
