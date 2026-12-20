@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>校园摆渡车线路规划 · 北京师范大学珠海校区</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#191a1e;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;--blue:#06c;--bar:66px;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}a{text-decoration:none;color:var(--blue)}button,select,input{font:inherit;cursor:pointer;accent-color:#007aff}button,select{border:0;border-radius:10px;background:#eff1f5;color:inherit;padding:9px 12px}button:hover,select:hover{background:#e4e8ee}button:disabled{opacity:.45}header{background:#fffc;backdrop-filter:blur(22px);position:sticky;top:0;z-index:8;border-bottom:1px solid #0001;height:var(--bar)}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav,article{width:min(1120px,90%);margin:auto}nav{height:100%}nav strong{font-size:19px;letter-spacing:-.04em}nav div{display:flex;gap:32px}nav a{font-size:14px;color:#56565a;padding:10px 0}nav a:hover,nav a[aria-current]{color:#0071e3}
+article{padding:clamp(36px,7vh,90px) 0}h1,h2,p{margin:0}h1{font-size:clamp(34px,4vw,56px);letter-spacing:-.05em;line-height:1.14;margin-bottom:34px}h2{font-size:23px;letter-spacing:-.03em}p{line-height:1.75;color:#62636a;font-size:16px;margin-top:12px}small{color:#6b6d74;font-size:13px}.hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(460px,67vh,800px);background:#fafbfd;overflow:hidden}.hero canvas{position:absolute;right:0;width:68%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 28%)}.hero h1{font-size:clamp(48px,5.1vw,82px);margin:18px 0 24px}.hero p{max-width:21em;font-size:clamp(16px,1.4vw,21px);color:#555a64}.hero small{font-size:16px;font-weight:600;color:#466382}.actions{display:flex;align-items:center;gap:24px;margin-top:34px;font-size:16px}.primary,#play{background:#0071e3;color:white;border-radius:32px;padding:12px 23px}.primary:hover,#play:hover{background:#005dbd}.hero footer{position:absolute;right:16px;bottom:10px;font-size:11px;color:#616b7b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel{padding:clamp(22px,3vw,42px);background:white;border-radius:26px;min-width:0}.wide{grid-column:1/-1}.panel b{color:#0071e3}.panel h2+p{max-width:46em}.panel a{display:inline-block;margin-top:22px}.panel select{max-width:100%}.track{height:10px;background:#edf0f5;border-radius:10px;overflow:hidden}.track i{display:block;background:#0071e3;height:100%;border-radius:10px}.chart{display:flex;gap:12px;margin-top:24px}.chart button{flex:1;min-width:0;padding:10px 0;background:white;font-size:13px}.chart button:hover{background:#f5f5f7}.chart div{height:160px;display:flex;align-items:end;justify-content:center;gap:3px;margin:10px 0}.chart i{width:23%;background:#aab5c7;border-radius:5px 5px 0 0}.chart i+i{background:#0071e3}.routeList{display:flex;flex-wrap:wrap;gap:10px 0;margin-top:19px;line-height:2}.routeList span{border-top:3px solid var(--rail);padding:4px 13px 0 0;position:relative}.routeList span:before{content:'';position:absolute;top:-6px;background:white;border:2px solid var(--rail);border-radius:50%;width:6px;height:6px}.schedule{display:flex;justify-content:space-between;gap:6px;margin-top:24px;flex-wrap:wrap}.schedule b{font-size:clamp(16px,2.5vw,34px)}
+main{height:calc(100dvh - var(--bar));display:grid;grid-template-columns:268px minmax(0,1fr);position:relative}aside{background:white;overflow:auto;padding:18px 20px}aside section{padding:17px 0;border-bottom:1px solid #eee}aside h2,.simulation h2{font-size:16px}aside small{display:block;margin:14px 0 6px}label{display:flex;align-items:center;gap:8px;min-height:31px;cursor:pointer;font-size:13px}label input{order:2;margin-left:auto;width:16px;height:16px}label i{width:20px;height:4px;border-radius:6px}aside select{width:100%}.detail,.detail p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}.detail strong{display:block;margin-top:14px}.detail button{margin:5px 4px 0 0}.workspace{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}.stage{position:relative;overflow:hidden}.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.views,.zoom,.mobile-toggle{position:absolute;top:15px;left:15px}.zoom{top:auto;left:auto;right:16px;bottom:34px;display:grid;gap:3px;font-size:18px}.stage button{background:white;box-shadow:0 2px 12px #0002}.mobile-toggle{display:none}.simulation{background:white;padding:15px 24px;display:grid;grid-template-columns:auto 1fr auto;gap:7px 22px;align-items:center}.clock{font-size:24px;font-weight:600}.simulation h2,.summary,.ticks{font-size:12px;color:#606570}.timeline{width:100%;margin:0}.ticks{display:flex;justify-content:space-between}.summary{grid-column:1/-1}.playback{display:flex;gap:6px}#play{padding:8px 14px}.layer-line{font-size:20px}
+@media(max-width:800px){body{--bar:90px}nav{gap:0;padding-top:8px}nav div{width:100%;justify-content:space-between;gap:0}nav a{font-size:13px}.grid{grid-template-columns:1fr}.hero{display:block}.hero canvas{position:relative;display:block;width:100%;height:38vh;mask-image:linear-gradient(transparent,#000 12%)}.hero article{padding-bottom:0}.hero h1{font-size:43px;margin:10px 0}.actions{margin:20px 0 0}.chart{gap:2px}.chart button{font-size:11px}.schedule b{width:30%}main{display:block}.workspace{height:100%}aside{display:none;position:absolute;top:60px;right:10px;width:252px;max-height:64%;z-index:4;border-radius:16px;box-shadow:0 6px 24px #0002}aside.open,.mobile-toggle{display:block}.mobile-toggle{left:auto;right:54px}.simulation{grid-template-columns:auto 1fr;padding:9px 12px}.timebar{grid-column:1/-1;grid-row:2}.playback{grid-column:2;grid-row:1;justify-self:end}.summary{font-size:11px}}
+
+#roadPreview{overflow:auto;max-height:76dvh}
+#roadPreview img{display:block;width:100%;max-width:78vh;height:auto;margin:auto}
+#roadPreview.zoomed img{width:180%;min-width:1200px;max-width:none}
+#zoomRoads{color:#0768c8;background:#eff6ff;border:0;border-radius:20px;padding:8px 15px;cursor:pointer}
+
+#model details,#results details{border-top:1px solid #e6e7eb;padding:20px 0}
+summary{cursor:pointer;font-size:17px;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';float:right;color:#0672dc}details[open]>summary:after{content:'−'}
+#model details p,#results details p{max-width:52em;font-size:15px}.ledger{margin-top:24px}.ledger table{width:100%;border-collapse:collapse;font-size:15px}.ledger td,.ledger th{padding:13px 4px;border-bottom:1px solid #eee;text-align:right}.ledger :is(td,th):first-child{text-align:left}.ledger td:nth-child(3){color:#06c}.ledger th{font-weight:500;color:#676770}.ledger small{display:block;margin:16px 0;line-height:1.7}.highlights{display:grid;grid-template-columns:repeat(3,1fr);margin:28px 0;gap:16px}.highlights b{display:block;font-size:clamp(25px,3.6vw,49px);letter-spacing:-.045em;margin-top:8px}.highlights div{color:#595961}.highlights div:not(:nth-child(2)) b{color:#202025}.panel .lead{color:#1a1b21;font-size:19px;max-width:38em}.ledger tr:hover{background:#f7faff}
+@media(max-width:650px){.ledger table{font-size:12px}.ledger td,.ledger th{padding:12px 2px}.highlights{gap:6px;font-size:12px}.highlights b{font-size:21px}#results .panel{padding:18px}#model summary{font-size:15px}}
+
+[data-page]{scroll-margin-top:var(--bar)}
+.research{background:linear-gradient(120deg,#112642,#183e64);color:white;padding:clamp(22px,4vw,48px);border-radius:28px;margin-bottom:24px}
+.research p,.research small{color:#d3e2f5}.research h2{font-size:clamp(23px,3.2vw,39px);margin:12px 0;letter-spacing:-.04em}.research p{max-width:55em}
+.studyrow{display:grid;grid-template-columns:minmax(105px,1fr) 3fr 76px;align-items:center;gap:12px;margin:20px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.studyrow i{height:10px;border-radius:9px;background:#87b9f2}.studyrow:nth-child(3) i{background:#66e0c4}.studyrow b{text-align:right}
+.research details{margin-top:20px;color:inherit;background:transparent;padding:0;border:0}.research summary:after{color:white}
+.research table{width:100%;font-size:14px;border-collapse:collapse}.research td,.research th{padding:10px 5px;text-align:right;border-bottom:1px solid #ffffff30;white-space:nowrap}.research td:first-child,.research th:first-child{text-align:left}
+.research .scroll{overflow:auto}.actions{flex-wrap:wrap}.grid>*{min-width:0}.ledger{overflow-x:auto}
+@media(max-width:650px){.studyrow{font-size:12px;gap:6px;grid-template-columns:90px 1fr 58px}.actions{gap:14px}.research p{font-size:14px}.research{border-radius:20px}}
+
+nav div{gap:clamp(12px,2vw,30px)}
+.networkLayers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px 0}
+.networkLayers figure{margin:0;min-width:0}.networkLayers canvas{display:block;width:100%;background:#f7f9fc;border-radius:16px}
+.networkLayers figcaption{margin-top:15px;font-weight:600;font-size:19px}.networkLayers figure p{margin:6px 0;font-size:14px}
+@media(max-width:680px){.networkLayers{grid-template-columns:1fr}}
+.method{max-width:44em;font-size:clamp(17px,1.6vw,21px);margin:-10px 0 34px}
+#design details,#strategy details{margin-top:24px;border-top:1px solid #e5e7ed;padding-top:20px}
+.next{display:block;text-align:right;font-size:17px;margin-top:30px}
+
+#strategy small{display:block;margin-top:14px;line-height:1.7}
+@media(max-width:800px){nav div{gap:0}nav a{font-size:clamp(11px,3vw,13px)}}
+@media(max-width:900px){nav div{overflow-x:auto;gap:18px;flex-wrap:nowrap;white-space:nowrap;scrollbar-width:none}nav div a{flex:none}nav strong{font-size:16px}}
+article p{line-height:1.8;text-wrap:pretty}article h1,article h2{ text-wrap:balance }.joint{margin:24px 0}.joint .ledger table{min-width:580px}#measures table{white-space:nowrap}#scheme{max-width:100%}#results select{max-width:100%}.ledger td,.ledger th{font-variant-numeric:tabular-nums}#strategy .ledger table{min-width:390px}
+#results .row{flex-wrap:wrap}
+#results>details{margin:32px 0}#results>details>summary{font-size:20px;cursor:pointer}
+article .ledger{overflow:auto}article td,article th{white-space:nowrap}article .route{line-height:2.1;color:#354963}.rail{display:flex;gap:8px;align-items:center;margin:16px 0}.rail i{height:12px;border-radius:6px;background:#1673cf}.rail span{min-width:86px}.rail b{font-variant-numeric:tabular-nums}.panel h2:not(:first-child){margin-top:30px}article a[data-replay]{display:inline-block;margin:12px 0}article p{max-width:78ch}
+</style>
+<header><nav><strong>校园摆渡车</strong><div><a href="#overview">研究背景</a><a href="#design">网络建模</a><a href="#model">行为模型</a><a href="#strategy">线路设计</a><a href="#results">结果分析</a><a href="#simulation">地图仿真</a></div></nav></header>
+<div id="overview" data-page hidden><div class="hero"><article><small>北京师范大学 · 珠海校区</small><h1>校园摆渡车<br>线路规划</h1><p>15 辆车服务 17 个站，怎样安排线路能减少迟到？</p><div class="actions"><a class="primary" href="#design">研究方法</a><a href="#simulation">进入地图 ›</a><a href="校园交通研究报告.md">研究报告</a></div></article><canvas id="city" aria-label="现行两条摆渡线路与校园建筑示意"></canvas><footer>© OpenStreetMap contributors · 享坐车</footer></div>
+</div>
+<article id="design" data-page hidden>
+<h1>校园路网与最短路径</h1>
+<p class="method">将建筑入口、路口与站点映射为节点。分别建立步行、骑行与摆渡网络，在站点和单车停放点连接各层。</p>
+<div class="grid"><section class="panel wide"><h2>步行、骑行与摆渡的通行约束</h2>
+<p>按校区边界裁切 OpenStreetMap 道路，在路口和楼门接入处分段。用享坐车截图校准站位，把 55 栋宿舍、21 处教学地点和 18 个站点接入路网。国交中心仅作地理参考，余下 17 站参与运营。Python igraph 将全校表示为 651 个节点、758 条边。</p>
+<div class="row"><h2>道路空间分布与通行权限</h2><button id="zoomRoads" aria-controls="roadPreview" aria-pressed="false">放大地图</button></div>
+<div id="roadPreview"><img src="data:image/png;base64,__EXTENSION__" width="3150" height="2940" alt="校园合成图，蓝色为摆渡车道，灰色为其他道路"></div>
+<div class="networkLayers">
+<figure><canvas data-mode="walk" aria-label="步行道路与楼门"></canvas><figcaption>步行</figcaption><p>双向通行，连接楼门与车站。</p></figure>
+<figure><canvas data-mode="bike" aria-label="可骑行道路"></canvas><figcaption>骑行</figcaption><p>按道路方向骑行，限骑段推行。取车取决于实时库存。</p></figure>
+<figure><canvas data-mode="bus" aria-label="摆渡车道与站点"></canvas><figcaption>摆渡车</figcaption><p>蓝线含可扩展车道，圆点为上下车站。换乘计入候车时间。</p></figure>
+</div>
+<h2>路径长度与通行时间</h2><p>按实际路段长度寻找最短可行路径，再分段计算耗时。骑行 750 米、下车推行 50 米共需 3.6 分钟。上下车、借车和候车另计。</p><details><summary>车行道路核查</summary><p>蓝色标出基础车道及可扩展路段。结合卫星图与现场反馈，纳入理工楼以西、乐育楼转角、图书馆及校名石外围。校名石连接段可双向，断头路允许折返。学三食堂南门瑞幸附近窄路仅供步行和骑行。实际通车还需复核路宽、门禁与转弯空间。</p></details>
+<details><summary>最短路径与网络压缩校验</summary><p>以道路长度为权重，用 Dijkstra 算法求终端间最短路。保留所选路径的边集，合并中间无分岔且无需保留的连续路段，记录原始边序及方向。对每层逐对比较压缩前后的距离。</p>
+__NETWORK__
+<p>摆渡层按基础车道校验。各层终端全部可达，距离在 0.000001 米容差内一致。压缩图用于校验距离。线路设计仍需完整道路，车辆实际走向由站序约束。</p></details></section></div><a class="next" href="#model">教学日需求与行为假设 ›</a></article>
+<article id="model" data-page hidden><h1>教学日需求与出行决策</h1><p class="method">16,000 名学生、1,500 辆共享单车、15 辆摆渡车。现行两线配车 10＋5。每次比较都给同一批学生相同的课表，固定计划出门时刻，再按方案计算出行方式和到达时间。</p><div class="grid"><section class="panel wide"><h2>课程时段与空间分布</h2><div class="schedule"><b>08:00</b><b>10:00</b><b>13:30</b><b>15:30</b><b>18:00</b><b>19:50</b></div><p>早八在 07:00 至 07:50 出发，按路程倒推出发时间。丽泽楼 A、B、C 栋与励耘楼合计占 50%，其余 17 栋合计占 50%，组内均分，上午、下午、晚上各两大课，同一时段内连课留在原楼。下节没课或进入午休就返宿。</p></section>
+<section class="panel"><h2>到站预测与排队决策</h2><p class="lead">根据车辆位置与接驳步行时间，估计首个可乘班次。</p><p>到站后，学生根据现场队列重新评估候车和步行成本。</p></section>
+<section class="panel"><h2>途中借车的触发条件</h2><p class="lead">比较剩余步行时间与取车后的总耗时。</p><p>只在起点和步行途经的路口观察车辆，取车、解锁和骑行合计更快时，才在途中改骑。</p></section>
+<section class="panel wide"><div class="row"><h2>行为假设与参数取值</h2><button id="expandRules">全部展开</button></div><div class="ledger" id="rules">
+<details open><summary>人群与资源</summary><p>16,000 名学生各自等概率入住 55 栋宿舍之一，平均每栋约 291 人。随机抽取 4,800 名自有车主，每程都骑自己的车，车辆随人移动。其余 11,200 人逐次选择方式。15 辆摆渡车每辆限乘 22 人，共 330 个座位。</p><p>1,500 辆共享单车每天从宿舍重新初始化。40 栋各 27 辆，随机 15 栋各 28 辆，教学楼初始为零。还车立即可借，全天自然流转。停车和建筑容量无限，忽略损坏、人工调运与跨日结存。</p></details>
+<details><summary>课表与上课地点</summary><p>08:00–09:40　10:00–11:40　13:30–15:10　15:30–17:10　18:00–19:40　19:50–21:30。每大课含两节 45 分钟课和 10 分钟内部休息。相邻大课间隔依次为 20、110、20、50、10 分钟。</p><p>每名学生在每个大课时段独立地以 25% 的概率有课，每天平均 1.5 大课，约 4,000 人同时上课。上午、下午、晚间分别选楼，同一时段连续两次大课共用教室。午间统一返宿。下午末课和晚间首课都有课时，同楼原地等待，异楼直接前往晚课教学楼。仅模拟上课、晚饭时段转楼、返宿，忽略专业和班级关联。</p><p>新选地点先等概率选组，再组内等概率抽取。丽泽 A、B、C 和励耘楼首次各占 12.5%。其余各约 2.94%，包括未来教育大楼、图书馆、乐育、弘文、元白、金声、木铎、励教、文华苑图书馆（7 栋）、东一至东三、西一至西二、大讲堂、理科综合教学楼、理科楼。</p></details>
+<details><summary>出发、换楼与返宿</summary><p>每人按预计通勤时间、1 分钟入楼时间、个人提前量和单次波动倒推出门时间。车主按骑行估时，其他人取步行和现行双线摆渡中较快者。摆渡含两端步行、每次候车半个估计班距、行驶和每站 15 秒。共享单车到出门时再判断。所有方案共用按现行双线生成的出发计划。</p><p>个人提前量全天固定，服从对数正态分布（中位数 5 分钟，对数标准差 0.45）。计划提前量为预计通勤、入楼时间、个人提前量与截断正态波动之和（原分布均值 0、标准差 1.5 分钟，限 ±3 分钟）。最多提前 60 分钟出发。以 2.5 分钟为平滑尺度，提前量下限为 10 分钟，长途接近原估计。以上参数为仿真假设。</p><p>同一时段的课间留在原楼。跨晚饭转楼时 17:10 出发，18:00 上课。返宿延迟采用对数正态分布（中位数 2 分钟，对数标准差 0.6，最多 16 分钟）。前程未结束时顺延。</p></details>
+<details><summary>道路、方向与速度</summary><p>76 个建筑入口、18 站，共 8,742 对有向地点路径。步行双向，骑行依道路方向，各按可行网络的实际米数找最短路。步行与推车 5、骑行 15、摆渡 20 km/h。楼前接入与弘文楼间通道推车通过。人流密度只用于展示。</p><p>119 段基础车道中 82 段单向、37 段双向。地图另含 64 段扩展候选，合计蓝色 183 段。回放按既定站序运行。其他骑行段共 545 段（含候选），另有 72 段楼前接入和 1 段楼间通道。</p></details>
+<details><summary>出行选择与迟到风险</summary><p>非车主在步行、起点有车时骑行、可乘摆渡之间抽样。以分钟计，步行前 5 分钟按原时长计，接下来 10 分钟按 1.3 倍计，超过 15 分钟的部分按 1.6 倍计。摆渡两端步行合计后同样加权。骑行含 1.5 分钟取用开销，乘车含两端接驳、候车、乘行与换乘。每种成本再加预计迟到分钟的 2 倍，返宿免加。</p><p>每种权重为 exp(−成本 / 2.5)，除以全部可选权重之和得到选择概率。每程独立抽样。1 元票价仅记录。时间权重、可见距离和排队反应均为实验假设。</p></details>
+<details><summary>共享单车的发现与归还</summary><p>出发只知本楼库存。步行前往目的地或放弃排队后，每到路径节点查看沿路可达 20 米内的停车点。观察限于当下节点，乘车前后的接驳步行不触发借车决策。</p><p>比较剩余步行与取车步行＋1.5 分钟＋骑行，选最省时且优于步行的点。到车旁才能借，若已被借走则从该处继续步行。借车开销计入实际耗时，到目的地还车后再入楼。</p></details>
+<details><summary>站点、班距与上下客</summary><p>现行一号线 10 辆、二号线 5 辆，服务 17 站。单线与双线方案均保留这 17 站。按实际步行距离选两端最近的服务站，同站排除乘车。优先直达，按车程距离选线，需要时换乘一次。</p><p>07:00 按纯行驶时间均匀铺车，连续循环，22:30 停止上客，候车者步行。忽略休整、充电、故障和主动控距。分线路和方向先到先上，先下后上。只要有人上车或下车，本站合计停靠 30 秒。无人乘降时直接通过，包括满载且无人下车的情况。下车时间按停靠中点计。</p><a href="#results">各方案停站顺序 ›</a></details>
+<details><summary>小程序与现场决策</summary><p>各组根据车辆位置推算走到站后能赶上的最早一班。以每段平均停靠 15 秒预测，估计班距 H 为含停站单圈时间除以配车数。换乘预留半个班距。</p><p>出门前只看车辆位置。到站后取同线同站最近 3 班下客后的余座，另加一班 22 座空车一起求平均，作为经验值。学生采用相同的信息条件。</p><p>所有学生到站后均可观察队列。到站、每等 5 分钟和满载错过时复核。前方人数加自己若超过首班预计余座，超出人数除以经验值并向上取整，每多等一班加 H。满载错过后从下一班重算。若预计迟到，乘车比步行慢就离队；其余情况比步行多耗时 15% 且超出该阈值 2 分钟才离队。</p></details>
+<details><summary>事件、热力图与复现</summary><p>离散事件按时间推进，00:00–24:00 每分钟采样，共 1,441 帧。道路每隔至多 2 米采样，网格边长 4 米，平滑带宽 12 米。步行、骑行、车内、候车及楼内学生共同计入，室内按轮廓铺开。空车不计人数，单车库存另绘。</p><p>种子 42 用于宿舍、课程、出发和选择抽样，43 用于自有车辆，44 用于单车余量。三套回放共用示例日。独立验证另用 40 组配对课表。每分钟校验学生总数与共享车辆守恒。</p></details>
+</div></section></div><a class="next" href="#strategy">线路设计 ›</a></article>
+<article id="strategy" data-page hidden><h1>单线和双线如何安排？</h1>__STRATEGY__<a class="next" href="#results">查看验证结果 ›</a></article>
+<article id="results" data-page hidden><h1>三种方案的通勤表现</h1>__RESULTS__<a class="next" href="#simulation">进入地图仿真 ›</a></article>
+<main id="simulation" data-page hidden><aside id="sidebar"><select id="scheme" aria-label="线路方案"></select><section><h2>地图要素</h2>
+<label><input type="checkbox" data-layer="shared"><i style="background:#2869a1"></i>摆渡车通行路网</label>
+
+<small>摆渡线路</small>
+<label><input type="checkbox" data-layer="first" checked><span class="layer-line" style="color:#ee8a11">→</span><span id="firstLabel">一号线</span></label>
+<label><input type="checkbox" data-layer="second" checked><span class="layer-line" style="color:#147bb6">→</span><span id="secondLabel">二号线</span></label>
+
+<small>仿真图层</small>
+<label><input type="checkbox" data-layer="flow" checked><i style="background:linear-gradient(90deg,#208fc4,#29b9a7,#f4cc45,#da4d40,#760e53)"></i>连续人流热力图</label>
+<label><input type="checkbox" data-layer="bikeStock"><i style="background:#263646;width:6px;height:13px;border:1px solid white;outline:1px solid #263646;margin:0 6px"></i>共享单车分布</label>
+<small>校园地点</small>
+<label><input type="checkbox" data-layer="dorm"><span style="color:#735690">■</span>宿舍楼</label>
+<label><input type="checkbox" data-layer="classroom"><span style="color:#295d93">▲</span>教学楼</label>
+<label><input type="checkbox" data-layer="entrance">◇ 楼门</label>
+<label><input type="checkbox" data-layer="stops">○ 站点与站名</label>
+<label><input type="checkbox" data-layer="boundary" checked>校区边界</label>
+<label><input type="checkbox" data-layer="barrier">OSM 门禁与路障</label></section>
+<section><h2>地点间最短路径</h2>
+<label for="home">起点</label><select id="home"><option value="">选择起点…</option></select>
+<label for="school">终点</label><select id="school"><option value="">选择终点…</option></select>
+<button id="swap" style="margin-top:8px" disabled>互换起终点 ⇄</button>
+<label for="mode">出行方式</label><select id="mode"><option value="walk">步行</option><option selected value="bike">自行车</option><option value="bus">步行＋摆渡车＋步行</option></select>
+<div id="result" style="margin-top:8px;font-weight:600" class="detail" aria-live="polite"></div>
+<button id="clear" hidden>清除路径</button></section>
+
+<div id="detail" class="detail" aria-live="polite"></div>
+</aside><div class="workspace"><div class="stage"><canvas id="map" aria-label="可缩放的校园站点与道路地图"></canvas><div class="views"><button id="corridor" aria-pressed="true">全校地图</button></div><button class="mobile-toggle" id="layers">图层与路线</button><div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button></div></div><div class="simulation">
+<div><h2>全天回放</h2><output class="clock" id="clock" for="time">07:50</output></div>
+<div class="timebar"><input class="timeline" type="range" id="time" min="0" max="1440" value="470" step="1" aria-label="仿真时刻"><div class="ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>
+<div class="playback"><button id="play">▶ 播放</button><select id="speed" aria-label="播放速度"><option value="1">1 分钟/秒</option><option value="10" selected>10 分钟/秒</option><option value="60">1 小时/秒</option></select></div>
+<div class="summary" id="simStatus"></div></div></div></main>
+<script id="simulationData" type="application/json">__SIMULATION__</script>
+<script id="paths" type="application/json">__PATHS__</script>
+<script id="data" type="application/json">__MODEL__</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), canvas=$('#map'), ctx=canvas.getContext('2d');
+const ink='#123e35';
+const visible={first:true,second:true,flow:true,bikeStock:false,shared:false,boundary:true,stops:false,entrance:false,dorm:false,classroom:false,barrier:false};
+const palette={first:'#ee8a11',second:'#147bb6',shared:'#2869a1',cycle:'#a5b1c0',dorm:'#735690',classroom:'#295d93',route:'#672687',walk:'#444652'};
+const font='"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+const {features,current_service}=JSON.parse($('#data').textContent);
+
+let stops=[];
+const groups={}, roadKinds=['outside','cycle','shared'];
+const point=([lon,lat])=>[(lon-113.52)*103000,(22.36-lat)*111000];
+for(const f of features){
+ const g=f.geometry,p=f.properties;
+ const rings=g.type==='Polygon'?g.coordinates:g.type==='Point'?[[g.coordinates]]:[g.coordinates];
+ const lines=rings.map(row=>row.map(point)), flat=lines.flat();
+ const xs=flat.map(q=>q[0]),ys=flat.map(q=>q[1]);
+ const obj={p,lines,box:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],ll:g.type==='Point'?g.coordinates:null};
+ (groups[p.kind]??=[]).push(obj);
+
+}
+const paths=JSON.parse($('#paths').textContent);
+const drawEdges=new Map(Object.values(groups).flat().filter(f=>f.p.edge_id).map(f=>[f.p.edge_id,f]));
+const reverseEdges=ids=>ids.slice().reverse().map(id=>-id);
+const metres=ids=>ids.reduce((sum,id)=>sum+drawEdges.get(Math.abs(id)).p.length_m,0);
+function buildLine(line,index,current){
+ const key=index===0?'first':'second';
+ const edges=current?line.segments.flat():line.edges;
+ const directions=new Map();
+ for(const id of edges){
+  const dirs=directions.get(Math.abs(id))||new Set();
+  dirs.add(Math.sign(id));directions.set(Math.abs(id),dirs);
+ }
+ return {...line,key,color:current?palette[key]:['#236bad','#a43e74'][index],title:current?line.name:line.code+' 线 · '+line.name,
+         edges,directions,index};
+}
+const sim=JSON.parse($('#simulationData').textContent);
+const replayKeys=Object.keys(sim).filter(k=>sim[k]?.network);
+const schemes={};
+for(const key of replayKeys){
+ const run=sim[key];
+ schemes[key]=run.lines.map((l,i)=>{
+   const route=buildLine(l,i,Boolean(l.segments));
+   return route;
+ });
+ for(const id of ['scheme']){
+   $('#'+id).add(new Option(run.title,key));
+ }
+}
+let scheme='current',lines=schemes.current;
+const rides=new Map();
+function directRide(line,a,b){
+ const count=line.segments.length;
+ let best=null;
+ for(let i=0;i<count;i++){
+  if(line.stops[i]!==a)continue;
+  const ids=[],names=[a];
+  for(let step=0;step<count-1;step++){
+   const index=(i+step)%count;
+   ids.push(...line.segments[index]);names.push(line.stops[index+1]);
+   if(names[names.length-1]!==b)continue;
+   const distance=metres(ids);
+   if(!best||distance<best.ride_m)best={ride_edges:ids,ride_m:distance,via_stops:names,serviceLabel:line.title+'直达'};
+   break;
+  }
+ }
+ return best;
+}
+function currentRide(a,b){
+ const key=scheme+'/'+a+'/'+b;
+ if(rides.has(key))return rides.get(key);
+ const routes=lines;
+ let options=routes.map(l=>directRide(l,a,b)).filter(Boolean);
+ if(!options.length){
+  for(const first of routes){
+   const other=routes.find(l=>l!==first);
+   for(const middle of first.stops){
+    const before=directRide(first,a,middle),after=directRide(other,middle,b);
+    if(before&&after)options.push({ride_edges:[...before.ride_edges,...after.ride_edges],
+     ride_m:before.ride_m+after.ride_m,via_stops:[...before.via_stops,...after.via_stops.slice(1)],
+     serviceLabel:first.title+'至'+middle+'站换乘'+other.title});
+   }
+  }
+ }
+ const best=options.sort((x,y)=>x.ride_m-y.ride_m)[0];
+ rides.set(key,best);return best;
+}
+function selectedTrip(q){
+ const access=sim[scheme].access || current_service.access;
+ const a=access[q.origin_id],b=access[q.destination_id];
+ const trip={origin:q.origin,destination:q.destination,origin_kind:q.origin_kind,destination_kind:q.destination_kind,
+  origin_id:q.origin_id,destination_id:q.destination_id,origin_gate:q.origin_gate,origin_gate_source:q.origin_gate_source,
+  bus_gate:q.bus_gate,bus_gate_label:q.bus_gate_label,bus_gate_source:q.bus_gate_source};
+ if(!a||!b)return trip;
+ if(a.stop===b.stop){
+  const ids=q.walk_edges;
+  return {...trip,bus_status:'同站，无需乘车',board:a.stop,direct_walk_edges:ids,direct_walk_m:metres(ids)};
+ }
+ const ride=currentRide(a.stop,b.stop);
+ return {...trip,...ride,board:a.stop,alight:b.stop,walk_in_m:a.metres,walk_out_m:b.metres,
+  walk_in_edges:a.edges,walk_out_edges:reverseEdges(b.edges),total_m:a.metres+b.metres+ride.ride_m};
+}
+
+const buildings=[...groups.dorm,...groups.classroom];
+function updatePlaces(){
+for(const id of ['home','school']){
+ const select=$('#'+id);
+ const previous=select.value;
+ select.querySelectorAll('optgroup').forEach(group=>group.remove());
+ for(const [kind,label] of [['dorm','宿舍楼'],['classroom','教学楼'],['stop','摆渡车站']]){
+  const group=document.createElement('optgroup');group.label=label;
+  const places=[...(kind==='stop'?stops:groups[kind])].sort((a,b)=>a.p.name.localeCompare(b.p.name,'zh-CN',{numeric:true}));
+  for(const f of places)group.append(new Option(f.p.name+(kind==='stop'?'站':''),f.p.poi_id));
+  select.append(group);
+ }
+ select.value=[...select.options].some(o=>o.value===previous)?previous:'';
+}
+}
+let activePath=null, legs=[];
+function calculate(){
+ const home=$('#home').value,school=$('#school').value,mode=$('#mode').value;
+ const records=sim[scheme].queries && (home.startsWith("站/")||school.startsWith("站/")) ? sim[scheme].queries : paths;
+ const record=records.find(p=>p.origin_id===home&&p.destination_id===school);
+ activePath=record&&mode==="bus"?selectedTrip(record):record;
+ legs=[];$('#clear').hidden=!home&&!school;
+ const result=$('#result');result.replaceChildren();
+ $('#swap').disabled=!home&&!school;
+ if(preset==='route')custom();
+ if(home&&home===school){result.textContent='起终点相同，距离为 0 米。';refresh();return}
+ if(activePath){
+  const q=activePath;
+  if(mode==='walk'&&q.walk_edges){
+   result.textContent='步行 '+Math.round(q.walk_m)+' 米 · 约 '+(q.walk_m*.06/5).toFixed(1)+' 分钟';
+   legs=[{ids:q.walk_edges,walk:true}];
+  }else if(mode==='bike'&&q.bike_edges){
+   result.textContent='骑行方案 '+Math.round(q.bike_m)+' 米（含楼前接入）';
+   legs=[{ids:q.bike_edges,walk:false}];
+  }else if(mode==='bus' && q.bus_status==='同站，无需乘车'){
+   result.textContent='两端最近站都是'+q.board+'站，可直接步行约 '+Math.round(q.direct_walk_m)+' 米。';
+   legs=[{ids:q.direct_walk_edges,walk:true}];
+
+  }else if(mode==='bus'&&q.ride_edges){
+   result.textContent=(q.serviceLabel||q.line+' 线直达')+'（下一站：'+q.via_stops[1]+'）。全程 '+Math.round(q.total_m)+' 米 · 步行 '+Math.round(q.walk_in_m)+' 米至'+q.board+'站，乘车 '+Math.round(q.ride_m)+' 米至'+q.alight+'站，再步行 '+Math.round(q.walk_out_m)+' 米。';
+   const stopsNote=document.createElement('p');stopsNote.textContent='沿途经过 '+q.via_stops.join(' → ');result.append(stopsNote);
+   legs=[{ids:q.walk_in_edges,walk:true},{ids:q.ride_edges,walk:false},{ids:q.walk_out_edges,walk:true}];
+  }else{result.textContent='当前路网未连通。'}
+  if(legs.some(l=>l.ids.length)){
+   fit('route');
+  }
+ }
+ refresh();
+}
+for(const id of ['home','school','mode'])$('#'+id).onchange=calculate;
+$('#swap').onclick=()=>{
+ const origin=$('#home'),dest=$('#school'),old=origin.value;
+ origin.value=dest.value;dest.value=old;calculate();
+};
+$('#clear').onclick=()=>{$('#home').value='';$('#school').value='';calculate();fit('corridor')};
+let W=0,H=0,scale=1,cx=0,cy=0,preset='corridor',selected=null,raf=0;
+const screen=(x,y)=>[(x-cx)*scale+W/2,(y-cy)*scale+H/2];
+function fit(name){
+ preset=name;
+ const dataset=name==='route'?legs.flatMap(leg=>leg.ids.map(id=>drawEdges.get(Math.abs(id)))):groups.boundary;
+ const b=dataset.map(f=>f.box);
+ const x0=Math.min(...b.map(q=>q[0])),x1=Math.max(...b.map(q=>q[2])),y0=Math.min(...b.map(q=>q[1])),y1=Math.max(...b.map(q=>q[3]));
+ const px=Math.min(78,W*.115),py=Math.min(70,H*.12);
+ scale=Math.min(6,(W-2*px)/Math.max(1,x1-x0),(H-2*py)/Math.max(1,y1-y0));cx=(x0+x1)/2;cy=(y0+y1)/2;
+ $('#corridor').setAttribute('aria-pressed',String(name==='corridor'));refresh();
+}
+function custom(){preset='custom';$('#corridor').setAttribute('aria-pressed','false')}
+function refresh(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw(ctx,W,H)})}
+function resize(){if($("#simulation").hidden)return;const r=canvas.getBoundingClientRect();W=r.width;H=r.height;const ratio=devicePixelRatio||1;if(canvas.width!==Math.round(W*ratio)) canvas.width=Math.round(W*ratio);if(canvas.height!==Math.round(H*ratio)) canvas.height=Math.round(H*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);if(preset!=='custom')fit(preset);else refresh()}
+function onMap(f){const b=f.box;return b[2]>=cx-W/2/scale && b[0]<=cx+W/2/scale && b[3]>=cy-H/2/scale && b[1]<=cy+H/2/scale}
+function path(c,f,offset=0){
+ c.beginPath();
+ for(const row of f.lines){
+  row.forEach(([x,y],i)=>{
+   let [px,py]=screen(x,y);
+   if(offset){
+    const prev=row[Math.max(i-1,0)],next=row[Math.min(i+1,row.length-1)];
+    const dx=next[0]-prev[0],dy=next[1]-prev[1],len=Math.hypot(dx,dy)||1;
+    px-=dy/len*offset;py+=dx/len*offset;
+   }
+   if(i)c.lineTo(px,py);else c.moveTo(px,py);
+  });
+ }
+}
+function polygons(c,kind,fill,stroke){
+ for(const f of groups[kind]||[]){if(!onMap(f))continue;path(c,f);c.fillStyle=fill;c.fill('evenodd');if(stroke){c.strokeStyle=stroke;c.lineWidth=.6;c.stroke()}}
+}
+function drawRoads(c,kind,color,width,dash=[]){
+ c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=width;
+ for(const f of groups[kind]||[]){if(onMap(f)){path(c,f);c.stroke()}}
+ c.setLineDash([]);
+}
+// 将可延长线路的道路与现行车道合并显示，运营线路仍按班次数据绘制。
+const shuttleEdges = new Set(groups.shared.map(road=>road.p.edge_id));
+for(const [first,last] of __RANGES__){
+ for(let id=first;id<=last;id++)shuttleEdges.add(id);
+}
+function drawLines(c){
+ for(const f of drawEdges.values()){
+  if(!onMap(f))continue;
+  const id=f.p.edge_id,using=lines.filter(l=>visible[l.key]&&l.directions.has(id));
+  // Keep the same physical side when the stored road geometry changes orientation.
+  const sign=using.length?using[0].directions.get(id).values().next().value:1;
+  using.forEach((l,i)=>{
+   const offset=(i-(using.length-1)/2)*8*sign;
+   path(c,f,offset);c.strokeStyle='#fffdf7';c.lineWidth=5;c.stroke();
+   c.strokeStyle=l.color;c.lineWidth=3;c.stroke();
+   const row=f.lines[0];
+   let nextArrow=16;
+   for(let j=1;j<row.length;j++){
+    const a=row[j-1],b=row[j],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+    if(!len)continue;
+    const pixels=len*scale;
+    for(;nextArrow<pixels-3;nextArrow+=85){
+     const t=nextArrow/pixels,[x,y]=screen(a[0]+dx*t,a[1]+dy*t);
+     c.save();c.translate(x-dy/len*offset,y+dx/len*offset);c.rotate(Math.atan2(dy,dx));
+     const dirs=l.directions.get(id);
+     for(const dir of dirs){
+      const tip=dirs.size===2?dir*6:dir*3;
+      c.beginPath();c.moveTo(tip-dir*4,-3);c.lineTo(tip,0);c.lineTo(tip-dir*4,3);
+      c.strokeStyle='#fffcf6';c.lineWidth=3.7;c.stroke();c.strokeStyle=l.color;c.lineWidth=2;c.stroke();
+     }
+     c.restore();
+    }
+    nextArrow=Math.max(4,nextArrow-pixels);
+   }
+  });
+ }
+}
+
+function text(c,str,x,y,size,color,weight=500,align='left',halo=false){
+ c.font=weight+' '+size+'px '+font;c.textAlign=align;c.textBaseline='middle';
+ if(halo){c.strokeStyle='#f7f8ef';c.lineWidth=3;c.strokeText(str,x,y)}
+ c.fillStyle=color;c.fillText(str,x,y);
+}
+function dot(c,x,y,r,fill,stroke){
+ c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.75;c.stroke()}
+}
+function line(c,x1,y1,x2,y2,color,width){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+const collide=(a,b)=>a[0]<b[2]+2 && a[2]>b[0]-2 && a[1]<b[3]+2 && a[3]>b[1]-2;
+function drawStops(c){
+ if(!visible.stops)return;
+ const placements=[],labels=[];
+ for(const f of stops.filter(onMap)){
+  const [x,y]=screen(f.box[0],f.box[1]);placements.push([x-5,y-5,x+5,y+5]);labels.push({f,x,y});
+ }
+ for(const {f,x,y} of labels){
+  const active=f===selected;
+  if(active)dot(c,x,y,11,'#9ccfb4');
+  const served=lines.some(l=>l.stops.includes(f.p.name));
+  const stopInk=served?ink:'#67736c';
+  dot(c,x,y,served?4.1:3.1,'#fff',stopInk);
+  c.font='650 12px '+font;
+  const name=f.p.name,w=c.measureText(name).width+8,h=17;
+  let options=[[0,-18],[0,18],[w/2+7,0],[-w/2-7,0],[w/2+6,-12],[-w/2-6,13],[0,-31],[0,31]];
+  let best=null,smallest=Infinity;
+  for(const [dx,dy] of options){
+   const a=[x+dx-w/2,y+dy-h/2,x+dx+w/2,y+dy+h/2];
+   const score=placements.filter(b=>collide(a,b)).length*10+(a[0]<1||a[2]>W-1||a[1]<2||a[3]>H-18?25:0);
+   if(score<smallest){smallest=score;best=a}if(!score)break;
+  }
+  placements.push(best);const [l,t,r,b]=best;
+  if(Math.abs((t+b)/2-y)>21)line(c,x,y+Math.sign(t-y)*5,(l+r)/2,(t+b)/2,'#85958b',.8);
+  c.fillStyle=active?'#d9edd2':'#fffffff0';c.fillRect(l,t,r-l,b-t);
+  text(c,name,(l+r)/2,(t+b)/2+.5,12,stopInk,served?650:450,'center');
+ }
+}
+function buildingSymbol(c,kind,x,y){
+ c.fillStyle=palette[kind];
+ if(kind==='dorm'){c.fillRect(x-3,y-3,6,6);return}
+ c.beginPath();c.moveTo(x,y-4.5);c.lineTo(x+4.5,y+3.5);c.lineTo(x-4.5,y+3.5);c.closePath();c.fill();
+}
+function gateShown(g){
+ return visible.entrance && (scale>=1.65 || selected?.p.poi_id===g.p.building_id || selected===g ||
+    (activePath && [activePath.origin_id,activePath.destination_id].includes(g.p.building_id)));
+}
+function gateSymbol(c,x,y,estimated,chosen){
+ c.save();c.translate(x,y);c.rotate(Math.PI/4);
+ c.fillStyle=estimated?'#fff':'#28634a';c.strokeStyle=chosen?palette.route:'#28634a';c.lineWidth=chosen?3:1.4;
+ c.fillRect(-3,-3,6,6);c.strokeRect(-3,-3,6,6);c.restore();
+}
+function draw(c,w,h){
+ if(!w || !h)return;
+ c.save();c.beginPath();c.rect(0,0,w,h);c.clip();c.fillStyle='white';c.fillRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
+ polygons(c,'boundary','#f8fafb');polygons(c,'water','#c9e8f8');polygons(c,'sport','#d5e9d8');polygons(c,'building','#dce2ea');
+ if(visible.boundary)drawRoads(c,'boundary','#b6c2ca',1);
+ drawRoads(c,'cycle',palette.cycle,1);
+ drawRoads(c,'walk_link',palette.cycle,1,[3,3]);
+ if(visible.shared){
+  c.strokeStyle=palette.shared;
+  c.lineWidth=3.2;
+  for(const id of shuttleEdges){
+   const road=drawEdges.get(id);
+   if(onMap(road)){path(c,road);c.stroke()}
+  }
+ }
+ if(visible.shared && scale>0.65){
+  const [left,top]=drawEdges.get(5).lines[0][0];
+  const [right,bottom]=drawEdges.get(85).lines[0][0];
+  const [x,y]=screen((left+right)/2,(top+bottom)/2);
+  text(c,'校名石广场',x,y,12,'#25384b',600,'center',true);
+ }
+ drawDemand(c);drawLines(c);
+ if(visible.barrier)for(const f of groups.barrier||[]){if(onMap(f)){const [x,y]=screen(f.box[0],f.box[1]);c.fillStyle='#6c4f57';c.fillRect(x-3,y-3,6,6)}}
+ for(const leg of legs){
+  for(const id of leg.ids){const e=drawEdges.get(Math.abs(id));path(c,e);c.strokeStyle=leg.walk?palette.walk:palette.route;c.setLineDash(leg.walk?[4,4]:[]);c.lineWidth=leg.walk?3.2:4.5;c.stroke()}
+ }c.setLineDash([]);
+ if(selected?.p.edge_id && (selected.p.kind==='cycle'||visible[selected.p.kind])){
+  path(c,selected);c.setLineDash([3,4]);c.lineWidth=2;c.strokeStyle=ink;c.stroke();c.setLineDash([]);
+ }
+ const places=new Set(['学三食堂','乐育楼','图书馆','励耘楼','木铎楼','元白楼','励教楼','游泳馆','丽泽湖','风雨操场','赤花山','理工综合体','荷香湖','燕华苑','蜻蜓湾','中心湖']);
+ for(const kind of ['water','green','building','sport']){
+  for(const f of groups[kind]||[]){
+   if(!places.has(f.p.name)||!onMap(f))continue;
+   const b=f.box, span=(b[2]-b[0])*scale;
+   if((scale<1.1 && W>510 && kind==='building')||span<f.p.name.length*13+10||span>W*1.1)continue;
+   const x=(b[0]+b[2])/2,y=(b[1]+b[3])/2;
+   if(visible.stops&&stops.some(s=>Math.abs(s.box[0]-x)*scale<57&&Math.abs(s.box[1]-y)*scale<30))continue;
+   const pos=screen(x,y);
+   text(c,f.p.name,pos[0],pos[1],11,kind==='water'?'#406f7d':'#687663',450,'center',true);
+  }
+ }
+ for(const b of buildings){
+  const chosen=activePath&&(b.p.poi_id===activePath.origin_id||b.p.poi_id===activePath.destination_id);
+  if((!visible[b.p.kind]&&!chosen)||!onMap(b))continue;
+  const [x,y]=screen(b.box[0],b.box[1]);
+  if(chosen)dot(c,x,y,8,'white',palette.route);
+  buildingSymbol(c,b.p.kind,x,y);
+  if(scale>1.65||chosen||selected===b)text(c,b.p.name,x+6,y+10,11,palette[b.p.kind],650,'left',true);
+ }
+ if(!visible.stops && scale<1.1 && W>510){
+  const landmarks=['理工楼','海华三栋','学三食堂','丽泽楼','木铎楼','元白楼','图书馆','励耘楼','学一食堂','游泳馆','励教楼','关东桥'];
+  const placed=[];
+  for(const stop of stops){
+   if(!landmarks.includes(stop.p.name)||!onMap(stop))continue;
+   const [x,y]=screen(...stop.lines[0][0]);
+   if(placed.some(([a,b])=>Math.abs(a-x)<57&&Math.abs(b-y)<18))continue;
+   placed.push([x,y]);
+   text(c,stop.p.name,x,y-14,12,'#25384b',600,'center',true);
+  }
+ }
+ drawStops(c);
+ for(const g of groups.entrance){
+  if(!gateShown(g)||!onMap(g))continue;
+  const [x,y]=screen(g.box[0],g.box[1]);
+  const chosen=activePath && (activePath.origin_gate===g.p.poi_id||activePath[($('#mode').value==='walk'?'bus':$('#mode').value)+'_gate']===g.p.poi_id);
+  gateSymbol(c,x,y,g.p.source==='推估',chosen);
+  if(chosen || selected===g || (selected?.p.poi_id===g.p.building_id && scale>=1.65))
+   text(c,g.p.label,x+7,y-9,10,ink,550,'left',true);
+ }
+ drawBikeStock(c,w,h);
+ drawHeatLegend(c,h);
+ // Scale in metres for the local projected map.
+ const target=Math.min(100,w*.17)/scale,base=10**Math.floor(Math.log10(target)),unit=([5,2,1].find(k=>k*base<=target)||1)*base;
+ const bar=unit*scale;
+ c.fillStyle='#fafbf4ed';c.fillRect(10,h-45,bar+18,34);
+ text(c,unit+' m',17,h-34,10,ink,600);line(c,17,h-21,17+bar,h-21,ink,1.5);line(c,17,h-25,17,h-20,ink,1.5);line(c,17+bar,h-25,17+bar,h-20,ink,1.5);
+ const nx=w-26,ny=48;text(c,'N',nx,ny-15,12,ink,700,'center',true);
+ c.beginPath();c.moveTo(nx,ny-5);c.lineTo(nx+5,ny+11);c.lineTo(nx,ny+7);c.lineTo(nx-5,ny+11);c.closePath();c.fillStyle=ink;c.fill();
+ text(c,'© OpenStreetMap contributors · 享坐车截图标绘',w-9,h-9,9,'#52685c',500,'right',true);
+ c.restore();
+}
+function zoom(amount,x=W/2,y=H/2){const old=scale;scale=Math.max(.09,Math.min(12,scale*amount));cx+=(x-W/2)*(1/old-1/scale);cy+=(y-H/2)*(1/old-1/scale);custom();refresh()}
+$('#plus').onclick=()=>zoom(1.5);$('#minus').onclick=()=>zoom(1/1.5);
+$('#corridor').onclick=()=>fit('corridor');
+document.querySelectorAll('[data-layer]').forEach(el=>el.onchange=()=>{visible[el.dataset.layer]=el.checked;describeSnapshot();refresh()});
+$('#layers').onclick=()=>$('#sidebar').classList.toggle('open');
+const kinds={walk_link:'楼间通道',access:'楼前接入',shared:'摆渡车与自行车共用',cycle:'仅自行车通行',outside:'背景道路',barrier:'门禁与路障',dorm:'宿舍楼',classroom:'教学楼'};
+let selectedBikeArea=null;
+function details(f){
+ selectedBikeArea=null;selected=f;const panel=$('#detail');panel.replaceChildren();if(!f){refresh();return}
+ const p=f.p, title=document.createElement('strong');title.textContent=p.name||(shuttleEdges.has(p.edge_id)?'摆渡车通行路网':kinds[p.kind]);panel.append(title);
+ let msg;
+ if(p.kind==='stop'){const serving=lines.filter(l=>l.stops.includes(p.name)).map(l=>l.title);msg=(serving.join('、')||'所选方案未设停靠')+' · '+(p.location_note||('截图 '+p.frame+' · 站位估计'))+'（WGS84） '+f.ll[0].toFixed(5)+'° E，'+f.ll[1].toFixed(5)+'° N'}
+ else if(p.kind==='dorm'||p.kind==='classroom'){msg=kinds[p.kind]+' · '+p.entrance_ids.length+' 处建模入口：'+groups.entrance.filter(g=>g.p.building_id===p.poi_id).map(g=>g.p.label+'（'+g.p.source+'）').join('、')}
+ else if(p.kind==='entrance'){msg=p.label+' · '+p.source+' · 距路网约 '+Math.round(p.access_m)+' 米'}
+ else{msg=[shuttleEdges.has(p.edge_id)?'摆渡车通行路网':kinds[p.kind],p.highway||p.barrier,p.bus_flow?((p.bus_flow==='both'?'两向通行':'单向通行')+' · '+p.bus_basis):'',p.length_m!=null?p.length_m.toFixed(1)+' 米':'',p.osm,...['access','vehicle','motor_vehicle','psv','bus','oneway','oneway:bus','width','maxwidth','maxheight','maxweight'].filter(k=>p[k]).map(k=>k+'='+p[k])].filter(Boolean).join(' · ')}
+ panel.append(document.createTextNode(msg));
+ const snap=document.createElement('p');snap.id='snapshotDetail';panel.append(snap);
+ describeSnapshot();
+ const id=p.kind==='entrance'?p.building_id:p.poi_id;
+ if(id){
+  const actions=document.createElement('div');
+  for(const [target,label] of [['home','设为起点'],['school','设为终点']]){
+   const button=document.createElement('button');button.textContent=label;
+   button.onclick=()=>{$('#'+target).value=id;calculate();$('#result').scrollIntoView({block:'nearest'})};
+   actions.append(button);
+  }
+  panel.append(actions);
+ }
+ refresh();
+}
+function nearSegment(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],v=dx*dx+dy*dy;const t=v?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/v)):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
+function pick(x,y){
+ if(visible.bikeStock){
+  const bar=bikeHits.findLast(({hit:b})=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]);
+  if(bar)return showBikeMarker(bar.marker);
+ }
+ const wx=cx+(x-W/2)/scale,wy=cy+(y-H/2)/scale;
+ const gate=groups.entrance.find(g=>gateShown(g)&&Math.hypot(g.box[0]-wx,g.box[1]-wy)*scale<5);if(gate)return details(gate);
+ if(visible.stops){const s=stops.find(f=>Math.hypot(f.box[0]-wx,f.box[1]-wy)*scale<11);if(s)return details(s)}
+ if(visible.barrier){const b=(groups.barrier||[]).find(f=>Math.hypot(f.box[0]-wx,f.box[1]-wy)*scale<7);if(b)return details(b)}
+ const building=buildings.find(f=>visible[f.p.kind]&&Math.hypot(f.box[0]-wx,f.box[1]-wy)*scale<7);
+ if(building)return details(building);
+ let nearest=null,dist=7/scale;
+ for(const k of ['shared','cycle','access','walk_link','outside']){
+  for(const f of groups[k]||[]){const b=f.box;if(wx<b[0]-dist||wx>b[2]+dist||wy<b[1]-dist||wy>b[3]+dist)continue;
+   if(k!=='outside'&&k!=='cycle'&&!visible[k]&&!(visible.flow&&counts.has(f.p.edge_id)))continue;
+   for(const row of f.lines){for(let i=1;i<row.length;i++){const d=nearSegment(wx,wy,row[i-1],row[i]);if(d<dist){nearest=f;dist=d}}}
+  }
+ } details(nearest);
+ if(nearest){$("#sidebar").classList.add("open");$("#detail").scrollIntoView({block:"nearest"})}
+}
+let drag;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,cx,cy];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.hypot(dx,dy)>3){cx=drag[2]-dx/scale;cy=drag[3]-dy/scale;custom();refresh()}};
+canvas.onpointercancel=()=>drag=null;
+canvas.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<4)pick(e.offsetX,e.offsetY);drag=null};
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-Math.max(-200,Math.min(200,e.deltaY))*.003),e.offsetX,e.offsetY)},{passive:false});
+
+let simMinute=470,timer=null,lastTick=0,counts=new Map();
+const bikeColor='#263646', bikeDetailScale=1.3;
+const bikePoints=sim.buildings.map((id,index)=>{
+ const building=buildings.find(f=>f.p.poi_id===id);
+ const entrance=groups.entrance.find(f=>f.p.building_id===id);
+ const [x,y]=(entrance||building).box;
+ return {building,indices:[index],x,y};
+});
+const bikeZones=new Map();
+for(const point of bikePoints){
+ const {name,kind}=point.building.p;
+ let zone;
+ if(kind==='dorm')zone=name.match(/^(海华苑|燕华苑|京华苑|粤华苑|文华苑)/)?.[0]||'粤华苑';
+ else if(/^(东[一二三]|西[一二]|理科|大讲堂)/.test(name))zone='理工教学区';
+ else if(/^(丽泽楼|金声楼|木铎楼|弘文楼|元白楼)/.test(name))zone='丽泽湖教学区';
+ else if(name==='励教楼')zone='励教楼';
+ else if(name.startsWith('文华苑'))zone='文华苑图书馆';
+ else zone='图书馆与励耘片区';
+ if(!bikeZones.has(zone))bikeZones.set(zone,[]);
+ bikeZones.get(zone).push(point);
+}
+const bikeAreas=[...bikeZones].map(([name,points])=>{
+ const indices=points.flatMap(p=>p.indices);
+ const x=points.reduce((sum,p)=>sum+p.x,0)/points.length;
+ const y=points.reduce((sum,p)=>sum+p.y,0)/points.length;
+ return {name,indices,x,y,points};
+});
+const availableBikes=(marker,stock)=>marker.indices.reduce((sum,i)=>sum+stock[i],0);
+const bikeModes=[bikeAreas,bikePoints].map(markers=>{
+ let maximum=1;
+ for(const key of replayKeys){
+  for(const stock of sim[key].stock){
+   for(const marker of markers)maximum=Math.max(maximum,availableBikes(marker,stock));
+  }
+ }
+ return {markers,maximum};
+});
+let bikeHits=[];
+function drawBikeStock(c,w,h){
+ bikeHits=[];
+ if(!visible.bikeStock)return;
+ const overview=scale<bikeDetailScale;
+ const {markers,maximum}=bikeModes[overview?0:1];
+ const stock=sim[scheme].stock[Math.floor(simMinute)];
+ const bars=[];
+ for(const marker of markers){
+  const [anchorX,y]=screen(marker.x,marker.y);
+  const x=anchorX+9, count=availableBikes(marker,stock);
+  if(x<6||x>w-6||y<18||y>h-20)continue;
+  const height=count?Math.max(3,Math.round(45*count/maximum)):0;
+  c.fillStyle='#fffdf7';c.fillRect(x-5,y-height-2,10,height+4);
+  c.fillStyle=bikeColor;
+  if(height)c.fillRect(x-3,y-height,6,height);
+  else c.fillRect(x-4,y-1,8,2);
+  const hit=[x-7,y-Math.max(8,height+3),x+7,y+5];
+  bars.push({marker,count,x,y,top:y-height,hit});
+  bikeHits.push({marker,hit});
+ }
+ const labels=[];
+ for(const {marker,count,x,y,top} of bars){
+  const label=overview?marker.name+' '+count:String(count);
+  c.font='700 11px '+font;
+  const half=c.measureText(label).width/2+2;
+  const positions=[[x,top-13],[x,y+15],[x+half+10,top],[x-half-10,top]];
+  for(const [center,baseline] of positions){
+   const middle=Math.max(half+3,Math.min(w-half-3,center));
+   const hit=[middle-half,baseline-7,middle+half,baseline+7];
+   if(hit[1]<0||hit[3]>h||labels.some(b=>collide(hit,b))||bars.some(b=>collide(hit,b.hit)))continue;
+   text(c,label,middle,baseline,11,bikeColor,700,'center',true);
+   labels.push(hit);bikeHits.push({marker,hit});
+   break;
+  }
+ }
+}
+function showBikeMarker(marker){
+ if(marker.building){
+  details(marker.building);
+ }else{
+  details(null);
+  const panel=$('#detail'),title=document.createElement('strong'),count=document.createElement('p'),button=document.createElement('button');
+  title.textContent=marker.name;
+  count.textContent=availableBikes(marker,sim[scheme].stock[Math.floor(simMinute)])+' 辆可借 · '+marker.indices.length+' 个停车点';
+  button.textContent='放大查看停车点';
+  button.onclick=()=>{
+   cx=marker.x;cy=marker.y;scale=Math.max(scale,bikeDetailScale);
+   custom();$('#sidebar').classList.remove('open');refresh();
+  };
+  panel.append(title,count,button);
+  selectedBikeArea={marker,count};
+ }
+ $('#sidebar').classList.add('open');
+ $('#detail').scrollIntoView({block:'nearest'});
+}
+function describeSnapshot(){
+ const stock=sim[scheme].stock[Math.floor(simMinute)];
+ if(selectedBikeArea){
+  const {marker,count}=selectedBikeArea;
+  count.textContent=availableBikes(marker,stock)+' 辆可借 · '+marker.indices.length+' 个停车点';
+ }
+ if(!selected)return;
+ const info=$('#snapshotDetail');
+ if(!info)return;
+ const id=selected.p.edge_id;
+ if(id&&visible.flow){
+  const v=counts.get(id)||[0,0,0,0];
+  info.textContent='此段 '+v.reduce((a,b)=>a+b,0)+' 人 · 步行 '+v[0]+' · 骑行 '+v[1]+' · 乘车 '+v[2]+' · 停留 '+v[3];
+ }else{
+  const j=sim.buildings.indexOf(selected.p.building_id||selected.p.poi_id);
+  info.textContent=j>=0?'当前楼内 '+sim[scheme].indoor[Math.floor(simMinute)][j]+' 人 · 楼前可借 '+stock[j]+' 辆':'';
+ }
+}
+function updateSimulation(){
+ const t=Math.floor(simMinute),hours=Math.floor(t/60),mins=t%60;
+ const stamp=String(hours).padStart(2,'0')+':'+String(mins).padStart(2,'0');
+ $('#clock').textContent=stamp;$('#time').value=t;$('#time').setAttribute('aria-valuetext',stamp);
+ const frame=sim[scheme].heat[t];
+ counts=new Map();
+ let people=0;
+ for(const [id,walk,bike,bus,stay] of frame){
+  const total=walk+bike+bus+stay;
+  people+=total;counts.set(id,[walk,bike,bus,stay]);
+ }
+ const localStock=sim[scheme].stock[t],parked=localStock.reduce((a,b)=>a+b,0);
+ $('#simStatus').textContent='路上与停留 '+people.toLocaleString()+' 人　|　共享单车可借 '+parked.toLocaleString()+' 辆 · 在途 '+(sim.bikes-parked)+' 辆　|　自有车在途 '+sim[scheme].private_in_transit[t]+' 辆';
+ describeSnapshot();refresh();
+}
+const grid=sim.grid;
+const densityColors=[
+ [0,'rgba(27,106,169,0)'],[1,'rgba(31,148,199,.47)'],[3,'rgba(21,185,168,.68)'],
+ [8,'rgba(241,211,68,.82)'],[20,'rgba(245,116,43,.89)'],
+ [50,'rgba(204,39,71,.93)'],[100,'rgba(104,15,89,.96)']
+];
+const densityFraction=v=>Math.min(1,Math.log1p(v)/Math.log(101));
+function densityGradient(c,x,y,width){
+ const gradient=c.createLinearGradient(x,y,x+width,y);
+ for(const [value,color] of densityColors)gradient.addColorStop(densityFraction(value),color);
+ return gradient;
+}
+const densityCanvas=document.createElement('canvas');
+densityCanvas.width=grid.width;densityCanvas.height=grid.height;
+const densityContext=densityCanvas.getContext('2d');
+const densityImage=densityContext.createImageData(grid.width,grid.height);
+const colorStrip=document.createElement('canvas');colorStrip.width=512;colorStrip.height=1;
+const stripContext=colorStrip.getContext('2d');
+stripContext.fillStyle=densityGradient(stripContext,0,0,512);
+stripContext.fillRect(0,0,512,1);
+const colorTable=stripContext.getImageData(0,0,512,1).data;
+const densityField=new Float32Array(grid.width*grid.height);
+const kernel=[];
+let kernelSum=0;
+const radius=Math.ceil(3*grid.bandwidth/grid.step);
+for(let y=-radius;y<=radius;y++)for(let x=-radius;x<=radius;x++){
+ const squared=(x*x+y*y)*grid.step**2;
+ if(squared>(3*grid.bandwidth)**2)continue;
+ const weight=Math.exp(-squared/(2*grid.bandwidth**2));
+ kernel.push([y*grid.width+x,weight]);kernelSum+=weight;
+}
+// Each person integrates to one over the grid. Values are people per 1,000 m².
+for(const tap of kernel)tap[1]*=1000/(kernelSum*grid.step**2);
+let renderedTime=-1,renderedScheme='';
+function addDensity(cell,people){
+ for(const [offset,weight] of kernel)densityField[cell+offset]+=people*weight;
+}
+function addFrame(frame,t,fraction){
+ const samples=frame.positions[t];
+ for(let i=0;i<samples.length;i+=2)addDensity(samples[i],samples[i+1]*fraction);
+ const indoor=frame.indoor[t];
+ for(let i=0;i<indoor.length;i++){
+  if(!indoor[i])continue;
+  const cells=grid.indoor_cells[i],people=indoor[i]*fraction/cells.length;
+  for(const cell of cells)addDensity(cell,people);
+ }
+}
+function drawDemand(c){
+ if(!visible.flow)return;
+ const t=Math.floor(simMinute),blend=simMinute-t;
+ if(renderedTime!==simMinute||renderedScheme!==scheme){
+  densityField.fill(0);
+  addFrame(sim[scheme],t,1-blend);
+  if(blend)addFrame(sim[scheme],t+1,blend);
+  const rgba=densityImage.data;
+  for(let i=0;i<densityField.length;i++){
+   const p=i*4,v=densityField[i];
+   if(!v){rgba[p+3]=0;continue}
+   const k=4*Math.round(densityFraction(v)*511);
+   rgba[p]=colorTable[k];rgba[p+1]=colorTable[k+1];rgba[p+2]=colorTable[k+2];rgba[p+3]=colorTable[k+3];
+  }
+  densityContext.putImageData(densityImage,0,0);
+  renderedTime=simMinute;renderedScheme=scheme;
+ }
+ const [x,y]=screen(grid.origin[0]-grid.step/2,grid.origin[1]-grid.step/2);
+ c.imageSmoothingEnabled=true;
+ c.drawImage(densityCanvas,x,y,grid.width*grid.step*scale,grid.height*grid.step*scale);
+}
+function drawHeatLegend(c,h){
+ if(!visible.flow)return;
+ const x=22,y=h-111,width=202;
+ c.fillStyle='#fffffff2';c.fillRect(x-10,y, width+20,59);
+ text(c,'人流密度 · 人 / 1,000 m²',x,y+13,11,ink,650);
+ c.fillStyle='#e7efed';c.fillRect(x,y+25,width,8);
+ c.fillStyle=densityGradient(c,x,y,width);c.fillRect(x,y+25,width,8);
+ for(const v of [0,1,5,20,100]){
+  const at=x+densityFraction(v)*width;
+  line(c,at,y+33,at,y+36,'#66776d',.8);
+  text(c,v===100?'100+':String(v),at,y+46,10,ink,550,v===0?'left':v===100?'right':'center');
+ }
+}
+function setScheme(){
+ scheme=$('#scheme').value;lines=schemes[scheme];
+ stops=groups.stop.filter(s=>lines.some(l=>l.stops.includes(s.p.name)));
+ updatePlaces();
+ if(selected?.p.kind==='stop')details(null);
+ $('#secondLabel').closest('label').style.display=lines.length===1?'none':'';
+ for(const l of lines){
+  const label=$('#'+l.key+'Label');label.textContent=l.title;label.previousElementSibling.style.color=l.color;
+ }
+ updateSimulation();calculate();
+ if(selected)details(selected);
+}
+function stopPlayback(){
+ clearInterval(timer);timer=null;$('#play').textContent='▶ 播放';
+}
+$('#time').oninput=()=>{simMinute=Number($('#time').value);lastTick=performance.now();updateSimulation()};
+$('#play').onclick=()=>{
+ if(timer){stopPlayback();return}
+ if(simMinute>=1440)simMinute=0;
+ lastTick=performance.now();$('#play').textContent='Ⅱ 暂停';updateSimulation();
+ timer=setInterval(()=>{
+  const now=performance.now();
+  simMinute=Math.min(1440,simMinute+(now-lastTick)/1000*Number($('#speed').value));
+  lastTick=now;updateSimulation();if(simMinute===1440)stopPlayback();
+ },150);
+};
+$('#scheme').onchange=setScheme;
+setScheme();
+
+new ResizeObserver(resize).observe(canvas);
+document.querySelectorAll('[data-replay]').forEach(btn=>btn.onclick=()=>{
+ $('#scheme').value=btn.dataset.replay;
+ setScheme();
+});
+$('#expandRules').onclick=()=>{
+ const items=[...document.querySelectorAll('#rules details')];
+ const expand=items.some(item=>!item.open);
+ for(const item of items)item.open=expand;
+ $('#expandRules').textContent=expand?'全部收起':'全部展开';
+};
+
+// 首页使用原始地物轮廓，建筑厚度仅用于表现层次。
+function drawCampus(){
+ const city = $('#city');
+ const width = city.clientWidth, height = city.clientHeight;
+ if(!width || !height) return;
+ const ratio = window.devicePixelRatio || 1;
+ city.width = width*ratio;
+ city.height = height*ratio;
+ const brush = city.getContext('2d');
+ brush.scale(ratio,ratio);
+ brush.lineCap = brush.lineJoin = 'round';
+ const project = ([x,y])=>[.86*x-.51*y,.33*x+.56*y];
+ const points = groups.stop.map(stop=>project(stop.lines[0][0]));
+ const bounds = [0,1].map(i=>[Math.min(...points.map(p=>p[i])),Math.max(...points.map(p=>p[i]))]);
+ const [[left,right],[top,bottom]] = bounds;
+ const unit = Math.min(width*.78/(right-left),height*.78/(bottom-top));
+ function locate(point){
+  const [x,y] = project(point);
+  return [width*.55+(x-(left+right)/2)*unit,height*.51+(y-(top+bottom)/2)*unit];
+ }
+ function paint(feature,fill,color,weight=1,offset=0){
+  brush.beginPath();
+  for(const ring of feature.lines){
+   ring.forEach((point,index)=>{
+    const [x,y] = locate(point);
+    if(index) brush.lineTo(x,y-offset); else brush.moveTo(x,y-offset);
+   });
+  }
+  if(fill){brush.fillStyle=fill;brush.fill('evenodd')}
+  if(color){brush.lineWidth=weight;brush.strokeStyle=color;brush.stroke()}
+ }
+ for(const item of groups.green) paint(item,'#e4f1ed');
+ for(const item of groups.water) paint(item,'#c2e4fa');
+ for(const kind of roadKinds) for(const road of groups[kind]) paint(road,null,'#dae2eb',1.5);
+ for(const block of groups.building){
+  for(let z=0;z<5;z++) paint(block,'#c5d2e1',null,1,z);
+  paint(block,'white','#c2d0df',.7,5);
+ }
+ for(const route of schemes.current){
+  for(const id of route.directions.keys()) paint(drawEdges.get(id),null,route.color,route.index?3:6);
+ }
+ for(const stop of groups.stop){
+  const [x,y] = project(stop.lines[0][0]);
+  if(!schemes.current.some(route=>route.stops.includes(stop.p.name))) continue;
+  brush.beginPath();brush.arc(width*.55+(x-(left+right)/2)*unit,height*.51+(y-(top+bottom)/2)*unit,4,0,Math.PI*2);
+  brush.fillStyle='white';brush.fill();brush.lineWidth=2;brush.strokeStyle='#214369';brush.stroke();
+ }
+}
+function drawNetworkLayers(){
+ const roads = [...drawEdges.values()];
+ const left = Math.min(...roads.map(r=>r.box[0]));
+ const top = Math.min(...roads.map(r=>r.box[1]));
+ const width = Math.max(...roads.map(r=>r.box[2])) - left;
+ const height = Math.max(...roads.map(r=>r.box[3])) - top;
+ const scale = 900/width;
+ for(const layer of document.querySelectorAll('.networkLayers canvas')){
+  const mode = layer.dataset.mode;
+  layer.width = 1000;
+  layer.height = Math.round(height*scale)+100;
+  const pen = layer.getContext('2d');
+  pen.translate(50,50);
+  pen.scale(scale,scale);
+  pen.translate(-left,-top);
+  pen.lineCap = pen.lineJoin = 'round';
+  const color = {walk:'#63738b',bike:'#008971',bus:'#116dc4'}[mode];
+  for(const kind of ['water','building']){
+   pen.fillStyle = kind==='water'?'#dceefb':'#e1e7ef';
+   for(const feature of groups[kind]){
+    pen.beginPath();
+    for(const [x,y] of feature.lines[0]) pen.lineTo(x,y);
+    pen.fill();
+   }
+  }
+  pen.strokeStyle = color;
+  pen.lineWidth = (mode==='bus'?8:3.6)/scale;
+  for(const road of roads){
+   if(mode==='bike' && !['shared','cycle'].includes(road.p.kind)) continue;
+   if(mode==='bus' && !shuttleEdges.has(road.p.edge_id)) continue;
+   pen.beginPath();
+   for(const [x,y] of road.lines[0]) pen.lineTo(x,y);
+   pen.stroke();
+  }
+  pen.fillStyle = 'white';
+  pen.lineWidth = 4/scale;
+  for(const marker of mode==='bus'?groups.stop:mode==='walk'?groups.entrance:[]){
+   pen.beginPath();
+   pen.arc(...marker.lines[0][0],(mode==='bus'?10:6)/scale,0,Math.PI*2);
+   pen.fill();
+   pen.stroke();
+  }
+ }
+}
+drawNetworkLayers();
+$('#zoomRoads').onclick=function(){
+ const preview=$('#roadPreview');
+ const enlarged=preview.classList.toggle('zoomed');
+ this.setAttribute('aria-pressed',String(enlarged));
+ this.textContent=enlarged?'查看全图':'放大地图';
+ preview.scrollTo((preview.scrollWidth-preview.clientWidth)/2,(preview.scrollHeight-preview.clientHeight)/2);
+};
+function showPage(){
+ const pages = [...document.querySelectorAll('[data-page]')];
+ const page = pages.find(item=>'#'+item.id===location.hash) || pages[0];
+ for(const item of pages) item.hidden = item!==page;
+ for(const link of document.querySelectorAll('nav a')){
+  if(link.hash==='#'+page.id) link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
+ }
+ if(page.id==='simulation'){
+  resize();
+  draw(ctx,W,H);
+ }else stopPlayback();
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showPage);
+new ResizeObserver(drawCampus).observe($('#city'));
+showPage();
+</script></html>
