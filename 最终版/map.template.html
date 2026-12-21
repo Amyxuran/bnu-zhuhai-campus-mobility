@@ -44,7 +44,7 @@ article p{line-height:1.8;text-wrap:pretty}article h1,article h2{ text-wrap:bala
 #results>details{margin:32px 0}#results>details>summary{font-size:20px;cursor:pointer}
 article .ledger{overflow:auto}article td,article th{white-space:nowrap}article .route{line-height:2.1;color:#354963}.rail{display:flex;gap:8px;align-items:center;margin:16px 0}.rail i{height:12px;border-radius:6px;background:#1673cf}.rail span{min-width:86px}.rail b{font-variant-numeric:tabular-nums}.panel h2:not(:first-child){margin-top:30px}article a[data-replay]{display:inline-block;margin:12px 0}article p{max-width:78ch}
 </style>
-<header><nav><strong>校园摆渡车</strong><div><a href="#overview">研究背景</a><a href="#design">网络建模</a><a href="#model">行为模型</a><a href="#strategy">线路设计</a><a href="#results">结果分析</a><a href="#simulation">地图仿真</a></div></nav></header>
+<header><nav><strong>校园摆渡车</strong><div><a href="#overview">研究背景</a><a href="#design">网络建模</a><a href="#model">行为模型</a><a href="#strategy">线路设计</a><a href="#results">结果分析</a><a href="#simulation">地图仿真</a><a href="#tidal">潮汐韧性</a></div></nav></header>
 <div id="overview" data-page hidden><div class="hero"><article><small>北京师范大学 · 珠海校区</small><h1>校园摆渡车<br>线路规划</h1><p>15 辆车服务 17 个站，怎样安排线路能减少迟到？</p><div class="actions"><a class="primary" href="#design">研究方法</a><a href="#simulation">进入地图 ›</a><a href="校园交通研究报告.md">研究报告</a></div></article><canvas id="city" aria-label="现行两条摆渡线路与校园建筑示意"></canvas><footer>© OpenStreetMap contributors · 享坐车</footer></div>
 </div>
 <article id="design" data-page hidden>
@@ -79,6 +79,10 @@ __NETWORK__
 </div></section></div><a class="next" href="#strategy">线路设计 ›</a></article>
 <article id="strategy" data-page hidden><h1>单线和双线如何安排？</h1>__STRATEGY__<a class="next" href="#results">查看验证结果 ›</a></article>
 <article id="results" data-page hidden><h1>三种方案的通勤表现</h1>__RESULTS__<a class="next" href="#simulation">进入地图仿真 ›</a></article>
+<article id="tidal" data-page hidden style="width:min(1488px,98%);padding:12px 0">
+<p style="font-size:13px;margin:0 0 10px">同一课表下的库存、候车与调运对照 · <a href="../潮汐韧性/campus_tidal_merged.html" target="_blank" rel="noopener">独立打开</a></p>
+<iframe title="潮汐与韧性配对实验" src="../潮汐韧性/campus_tidal_merged.html" loading="lazy" style="width:100%;height:calc(100dvh - 135px);min-height:600px;border:0;border-radius:12px"></iframe>
+</article>
 <main id="simulation" data-page hidden><aside id="sidebar"><select id="scheme" aria-label="线路方案"></select><section><h2>地图要素</h2>
 <label><input type="checkbox" data-layer="shared"><i style="background:#2869a1"></i>摆渡车通行路网</label>
 

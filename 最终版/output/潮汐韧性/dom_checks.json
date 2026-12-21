@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "case_time_combinations": 49,
+  "stock_marker_checks": 3724,
+  "playback": true,
+  "csv_exports": 7,
+  "js_errors": []
+}

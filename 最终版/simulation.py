@@ -265,7 +265,7 @@ def prepare_day(model, routes, seed=42, record_map=True):
     return grid, stop_nodes, context
 
 
-def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, buildings, initial, opening, closing, cells, owners, starts, travel, parking, minutes, informed=False, record_map=True, fixed_stop_seconds=None):
+def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, buildings, initial, opening, closing, cells, owners, starts, travel, parking, minutes, informed=False, record_map=True, fixed_stop_seconds=None, diagnostics=False, bike_dispatch=None):
     if sum(fleet) != 15 or len(fleet) != len(lines) or min(fleet) < 1:
         raise ValueError('各线路须分配正数辆车，合计 15 辆')
     lengths = [[sum(roads[abs(e)]["length_m"] for e in leg) for leg in route] for route in segments]
@@ -297,6 +297,8 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
         cycle = sum(durations[line])
         for vehicle in range(size):
             t = opening - vehicle*cycle/size
+            # When the first stop is skipped, keep the original fleet phase.
+            t += sum(roads[abs(e)]['length_m'] for e in lines[line].get('phase_edges', ())) * .06 / BUS
             visit = 0
             # 开班时按行驶里程均匀分散，之后只在实际完成停靠后推算下一站。
             while t < opening:
@@ -329,6 +331,11 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
 
     index = {place:i for i,place in enumerate(buildings)}
     stock = initial.copy()
+    # Optional extension: no planner means the original event stream is unchanged.
+    truck_intervals = [0] * 1442
+    dispatch_log = []
+    if bike_dispatch is not None:
+        schedule(opening, 4, 'dispatch_check', None)
     private_location = {person:residents[person] for person in owners}
     headways = [(sum(row) + dwell * len(row)) / size for row, size in zip(durations, fleet)]
     morning_modes = {band: dict(walk=0, shared=0, bus=0, private=0)
@@ -461,7 +468,32 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
     pending = defaultdict(list)
     while events:
         t, _, _, kind, data = heapq.heappop(events)
-        if kind == 'join':
+        if kind == 'dispatch_check':
+            job = bike_dispatch.plan(t, stock, index, initial, travel)
+            if job is not None:
+                schedule(job['pickup_at'], 1, 'dispatch_pickup', job)
+            if t + bike_dispatch.interval < closing:
+                schedule(t + bike_dispatch.interval, 4, 'dispatch_check', None)
+        elif kind == 'dispatch_pickup':
+            source, dest = data['source'], data['dest']
+            amount = min(bike_dispatch.capacity,
+                         max(0, stock[index[source]] - data['source_floor']))
+            data['amount'] = amount
+            data['stock_at_pickup'] = stock[index[source]]
+            if amount:
+                park(t, source, -amount)
+                truck_intervals[math.ceil(t)] += amount
+                schedule(data['deliver_at'], 0, 'dispatch_deliver', data)
+            else:
+                data['cancelled'] = True
+                bike_dispatch.complete(source)
+                dispatch_log.append(dict(data))
+        elif kind == 'dispatch_deliver':
+            park(t, data['dest'], data['amount'])
+            truck_intervals[math.ceil(t)] -= data['amount']
+            bike_dispatch.complete(data['dest'])
+            dispatch_log.append(dict(data))
+        elif kind == 'join':
             line, stop, _ = data[-1][0]
             heapq.heappush(waiting[line, stop], data)
             review(t, data)
@@ -549,6 +581,8 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
             if origin==dest:
                 continue
             q = lookup[origin,dest]
+            if bike_dispatch is not None and person not in owners and not stock[index[origin]]:
+                bike_dispatch.note_need(t, origin)
             indoor_changes[math.ceil(t)][index[origin]] -= 1
             location[person] = None
             walk = minutes(q["walk_edges"])
@@ -652,14 +686,19 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
     indoor_snapshots = []
     peak_outdoor = 0
     travelling_bikes = 0
+    trucked = 0
+    truck_snapshots = []
     for m, changes in enumerate(stock_changes):
         travelling_private += private_changes[m]
         assert 0 <= travelling_private <= len(owners)
         private_in_transit.append(travelling_private)
         travelling_bikes += bike_intervals[m]
+        trucked += truck_intervals[m]
+        assert 0 <= trucked <= (bike_dispatch.capacity if bike_dispatch else 0)
+        truck_snapshots.append(trucked)
         for i,delta in changes.items():
             inventory[i] += delta
-        assert min(inventory)>=0 and sum(inventory)+travelling_bikes==sum(initial)
+        assert min(inventory)>=0 and sum(inventory)+travelling_bikes+trucked==sum(initial)
         snapshots.append(inventory.copy())
         for i, delta in indoor_changes[m].items():
             indoor[i] += delta
@@ -669,7 +708,7 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
         indoor_snapshots.append(indoor.copy())
         if record_map:
             assert outdoor == sum(positions[m].values()) == sum(sum(v) for v in heat[m].values()) <= STUDENTS
-    assert sum(inventory)==sum(initial) and travelling_private==0
+    assert sum(inventory)==sum(initial) and travelling_private==0 and trucked==0
     service = []
     for k, size in enumerate(fleet):
         row = dict(name=lines[k]['name'], vehicles=size, cycle_km=sum(lengths[k])/1000)
@@ -702,6 +741,14 @@ def simulate(lines, segments, fleet, roads, lookup, access, residents, actions, 
     daily['students'] = len(late_students)
     assert not active and daily['trips'] == sum(d != residents[u] for _, u, d, _, _ in actions)
     assert daily['late_by_start'][480] == morning['trips'] - morning['on_time']
+    if diagnostics:
+        trace = dict(stock=snapshots, waiting=waiting_counts[:1441],
+                     truck_stock=truck_snapshots, dispatch=dispatch_log,
+                     bike_in_transit=list(accumulate(bike_intervals[:1441])),
+                     initial_stock=initial.copy())
+        if not record_map:
+            return dict(service=service, behavior=behavior, morning=morning, daily=daily,
+                        diagnostics=trace)
     if not record_map:
         return dict(service=service, behavior=behavior, morning=morning, daily=daily)
     return dict(service=service, behavior=behavior, morning=morning, daily=daily, indoor=indoor_snapshots, stock=snapshots, private_in_transit=private_in_transit, positions=[[v for pair in row.items() for v in pair] for row in positions],
